@@ -1,0 +1,160 @@
+"""Request and response models of the API (Pydantic)."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+
+import pandas as pd
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from ..features import SNAPSHOT_COLUMNS
+
+LEVEL_PATTERN = r"^[1-4] - [A-Za-z]+$"
+
+
+class TicketIn(BaseModel):
+    """A ticket at the moment of the request (stage 1: being assigned, stage 2: in progress)."""
+
+    model_config = ConfigDict(json_schema_extra={"example": {
+        "number": "INC0030924", "stage": 2,
+        "opened_at": "2016-05-18T15:49:00", "assigned_at": "2016-05-18T15:54:00", "event_at": "2016-05-19T22:37:00",
+        "category": "Category 57", "subcategory": "Subcategory 170", "u_symptom": "Symptom 566",
+        "location": "Location 54", "contact_type": "Phone", "caller_id": "Caller 4688", "opened_by": "Opened by  17",
+        "priority": "3 - Moderate", "impact": "2 - Medium", "urgency": "2 - Medium",
+        "assignment_group": "Team 1", "assigned_to": "Agent 17",
+        "incident_state": "New", "reassignment_count": 2, "reopen_count": 0, "sys_mod_count": 2,
+    }})
+
+    number: str = Field("INC-NEW", description="incident id, echoed back")
+    stage: Literal[1, 2] = Field(1, description="1 = at assignment, 2 = in progress")
+    opened_at: datetime
+    assigned_at: datetime | None = Field(None, description="first assignment; stage 1 defaults to event_at")
+    event_at: datetime | None = Field(None, description="moment of the request; defaults to now")
+
+    category: str | None = None
+    subcategory: str | None = None
+    u_symptom: str | None = None
+    location: str | None = None
+    contact_type: str | None = "Phone"
+    caller_id: str | None = None
+    opened_by: str | None = None
+    assignment_group: str | None = None
+    assigned_to: str | None = None
+    priority: str = Field("3 - Moderate", pattern=LEVEL_PATTERN)
+    impact: str = Field("2 - Medium", pattern=LEVEL_PATTERN)
+    urgency: str = Field("2 - Medium", pattern=LEVEL_PATTERN)
+
+    incident_state: str | None = Field(None, description="stage 2 only")
+    reassignment_count: int = Field(0, ge=0)
+    reopen_count: int = Field(0, ge=0)
+    sys_mod_count: int = Field(0, ge=0)
+
+    @model_validator(mode="after")
+    def _times(self):
+        if self.event_at is None:
+            self.event_at = datetime.now()
+        if self.stage == 1 and self.assigned_at is None:
+            self.assigned_at = self.event_at
+        if self.event_at < self.opened_at:
+            raise ValueError("event_at must not be earlier than opened_at")
+        if self.assigned_at is not None and self.assigned_at < self.opened_at:
+            raise ValueError("assigned_at must not be earlier than opened_at")
+        if self.assigned_at is not None and self.assigned_at > self.event_at:
+            raise ValueError("assigned_at must not be later than event_at")
+        return self
+
+    def to_snapshot(self) -> pd.DataFrame:
+        row = self.model_dump()
+        row["incident_state"] = row["incident_state"] or ("Active" if self.stage == 2 else "New")
+        return pd.DataFrame([{c: row.get(c) for c in SNAPSHOT_COLUMNS}])
+
+
+class Factor(BaseModel):
+    feature: str
+    name: str
+    value: str
+    direction: str
+    shap: float
+
+
+class Interval(BaseModel):
+    q10: float
+    q50: float
+    q90: float
+
+
+class PredictionOut(BaseModel):
+    number: str
+    stage: int
+    breach_probability: float = Field(..., ge=0, le=1)
+    risk_tier: Literal["low", "medium", "high"]
+    resolution_hours: Interval
+    top_factors: list[Factor]
+    model: str
+
+
+class Action(BaseModel):
+    action: str
+    reason: str
+    agent_id: str | None = None
+    team_id: str | None = None
+    skill_level: int | None = None
+    status: str | None = None
+    active_tickets: int | None = None
+    risk_after: float | None = None
+    gain: float | None = None
+
+
+class RecommendationOut(PredictionOut):
+    candidates_found: int
+    actions: list[Action]
+
+
+class AgentOut(BaseModel):
+    agent_id: str
+    team_id: str
+    shift: str
+    work_days: str
+    status: str
+    active_tickets: int
+    capacity: int
+    skill_level: int | None = None
+
+
+class LoadIn(BaseModel):
+    event: Literal["assigned", "released"]
+
+
+class LoadOut(BaseModel):
+    agent_id: str
+    active_tickets: int
+    capacity: int
+    status: str
+
+
+class HealthOut(BaseModel):
+    status: Literal["ok", "degraded"]
+    version: str
+    models_loaded: dict[str, str]
+    workforce_db: bool
+
+
+def payload_from_snapshot(row: pd.Series) -> dict:
+    """JSON body for /predict or /recommend built from a row of a stage table.
+
+    Used by the tests, the demo notebook and the replay examples.
+    """
+    body = {}
+    for col in SNAPSHOT_COLUMNS:
+        v = row.get(col)
+        if v is None or (not isinstance(v, str) and pd.isna(v)):
+            continue
+        if isinstance(v, pd.Timestamp):
+            v = v.isoformat()
+        elif hasattr(v, "item"):
+            v = v.item()
+        body[col] = v
+    for col in ("reassignment_count", "reopen_count", "sys_mod_count", "stage"):
+        if col in body:
+            body[col] = int(body[col])
+    return body

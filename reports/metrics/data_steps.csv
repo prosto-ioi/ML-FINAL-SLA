@@ -1,0 +1,9 @@
+step,rows,incidents,note
+read csv,141712,24918,36 columns
+drop empty columns,141712,24918,"caused_by, vendor, cmdb_ci, rfc, problem_id"
+map groups and resolvers,141712,24918,"24 teams, 60 agents"
+parse dates,141712,24918,0 rows without a valid date removed
+sort events in time,141712,24918,
+incident table,24918,24918,"one row per incident, labels"
+stage 1 table,18193,18193,incidents with an agent while open; past events only
+stage 2 table,18193,18193,incidents with an agent while open; past events only

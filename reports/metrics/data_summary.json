@@ -1,0 +1,135 @@
+{
+  "log": {
+    "events": 141712,
+    "incidents": 24918,
+    "events_per_incident": 5.687133798860262,
+    "opened_from": "2016-02-29 01:16:00",
+    "opened_to": "2017-02-16 14:17:00",
+    "columns_after_cleaning": 31,
+    "categories": 58,
+    "subcategories": 254,
+    "symptoms": 525,
+    "locations": 224,
+    "callers": 5244,
+    "groups": 24,
+    "agents": 60
+  },
+  "breach_rate": 0.3657998234208203,
+  "resolution_hours": {
+    "median": 22.1,
+    "mean": 178.1715820563308,
+    "p90": 381.54833333333335,
+    "p99": 2843.4006666666587,
+    "missing": 1556
+  },
+  "breach_by_priority": {
+    "1 - Critical": {
+      "mean": 0.9814814814814815,
+      "size": 270
+    },
+    "2 - High": {
+      "mean": 0.9950980392156863,
+      "size": 408
+    },
+    "3 - Moderate": {
+      "mean": 0.35459814199267026,
+      "size": 23466
+    },
+    "4 - Low": {
+      "mean": 0.15891472868217055,
+      "size": 774
+    }
+  },
+  "split": {
+    "train": {
+      "incidents": 16944,
+      "breach_rate": 0.4309490084985836,
+      "opened_from": "2016-02-29 01:16:00",
+      "opened_to": "2016-04-29 13:52:00",
+      "median_hours": 28.533333333333335
+    },
+    "valid": {
+      "incidents": 2990,
+      "breach_rate": 0.22274247491638796,
+      "opened_from": "2016-04-29 13:57:00",
+      "opened_to": "2016-05-11 00:19:00",
+      "median_hours": 2.933333333333333
+    },
+    "test": {
+      "incidents": 4984,
+      "breach_rate": 0.23013643659711075,
+      "opened_from": "2016-05-11 00:29:00",
+      "opened_to": "2017-02-16 14:17:00",
+      "median_hours": 3.1916666666666664
+    }
+  },
+  "train_period_incidents": 19934,
+  "test_incidents": 4984,
+  "cutoff": "2016-05-11 00:19:00",
+  "test_opened_after_june": 274,
+  "monthly_incidents": {
+    "2016-02": 207,
+    "2016-03": 8995,
+    "2016-04": 7934,
+    "2016-05": 7508,
+    "2016-06": 5,
+    "2016-07": 14,
+    "2016-08": 15,
+    "2016-09": 12,
+    "2016-10": 16,
+    "2016-11": 26,
+    "2016-12": 37,
+    "2017-01": 94,
+    "2017-02": 55
+  },
+  "steps": [
+    {
+      "step": "read csv",
+      "rows": 141712,
+      "incidents": 24918,
+      "note": "36 columns"
+    },
+    {
+      "step": "drop empty columns",
+      "rows": 141712,
+      "incidents": 24918,
+      "note": "caused_by, vendor, cmdb_ci, rfc, problem_id"
+    },
+    {
+      "step": "map groups and resolvers",
+      "rows": 141712,
+      "incidents": 24918,
+      "note": "24 teams, 60 agents"
+    },
+    {
+      "step": "parse dates",
+      "rows": 141712,
+      "incidents": 24918,
+      "note": "0 rows without a valid date removed"
+    },
+    {
+      "step": "sort events in time",
+      "rows": 141712,
+      "incidents": 24918,
+      "note": ""
+    },
+    {
+      "step": "incident table",
+      "rows": 24918,
+      "incidents": 24918,
+      "note": "one row per incident, labels"
+    },
+    {
+      "step": "stage 1 table",
+      "rows": 18193,
+      "incidents": 18193,
+      "note": "incidents with an agent while open; past events only"
+    },
+    {
+      "step": "stage 2 table",
+      "rows": 18193,
+      "incidents": 18193,
+      "note": "incidents with an agent while open; past events only"
+    }
+  ]
+}

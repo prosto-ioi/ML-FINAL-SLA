@@ -1,0 +1,7 @@
+data/
+notebooks/
+reports/
+tests/
+docs/
+**/__pycache__
+.git

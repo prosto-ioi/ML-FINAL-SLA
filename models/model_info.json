@@ -1,0 +1,82 @@
+{
+  "trained_at": "2026-12-22T23:47:50",
+  "training_period": "first 80% of incidents by opening time",
+  "cutoff": "2016-05-11 00:19:00",
+  "stages": {
+    "1": {
+      "breach_model": "CatBoost",
+      "quantile_model": "LightGBM quantile",
+      "features": [
+        "category",
+        "subcategory",
+        "u_symptom",
+        "location",
+        "contact_type",
+        "caller_id",
+        "opened_by",
+        "assignment_group",
+        "assigned_to",
+        "open_hour",
+        "open_weekday",
+        "open_month",
+        "open_is_weekend",
+        "hours_to_assignment",
+        "priority_level",
+        "impact_level",
+        "urgency_level"
+      ],
+      "f1_threshold": 0.32833112002932496,
+      "test_metrics": {
+        "roc_auc": 0.8530547920854358,
+        "pr_auc": 0.6770991810564784,
+        "f1": 0.6366782006920415,
+        "brier": 0.13625170634446515
+      },
+      "test_quantile_metrics": {
+        "pinball_mean": 0.3465438040243715,
+        "mae_hours": 141.62284678804582,
+        "coverage_q10_q90": 0.7402376910016978
+      }
+    },
+    "2": {
+      "breach_model": "CatBoost",
+      "quantile_model": "LightGBM quantile",
+      "features": [
+        "category",
+        "subcategory",
+        "u_symptom",
+        "location",
+        "contact_type",
+        "caller_id",
+        "opened_by",
+        "assignment_group",
+        "assigned_to",
+        "incident_state",
+        "open_hour",
+        "open_weekday",
+        "open_month",
+        "open_is_weekend",
+        "hours_to_assignment",
+        "priority_level",
+        "impact_level",
+        "urgency_level",
+        "reassignment_count",
+        "reopen_count",
+        "sys_mod_count",
+        "hours_spent"
+      ],
+      "f1_threshold": 0.37498676016382815,
+      "test_metrics": {
+        "roc_auc": 0.9086361541375791,
+        "pr_auc": 0.8215782845191438,
+        "f1": 0.7004426955238564,
+        "brier": 0.10347212604328099
+      },
+      "test_quantile_metrics": {
+        "pinball_mean": 0.2673258705541759,
+        "mae_hours": 107.19269189004623,
+        "coverage_q10_q90": 0.7393887945670629
+      }
+    }
+  }
+}

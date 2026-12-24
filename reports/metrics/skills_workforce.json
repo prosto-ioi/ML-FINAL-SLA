@@ -1,0 +1,72 @@
+{
+  "levels_train": [
+    {
+      "level": 1,
+      "tickets": 3703,
+      "breach_rate": 0.7145557655954632,
+      "pairs": 95
+    },
+    {
+      "level": 2,
+      "tickets": 2979,
+      "breach_rate": 0.499496475327291,
+      "pairs": 55
+    },
+    {
+      "level": 3,
+      "tickets": 1752,
+      "breach_rate": 0.4560502283105023,
+      "pairs": 52
+    },
+    {
+      "level": 4,
+      "tickets": 2802,
+      "breach_rate": 0.3058529621698787,
+      "pairs": 80
+    },
+    {
+      "level": 5,
+      "tickets": 5966,
+      "breach_rate": 0.1329198793161247,
+      "pairs": 112
+    }
+  ],
+  "levels_test": [
+    {
+      "level": 1,
+      "tickets": 795,
+      "breach_rate": 0.46037735849056605,
+      "pairs": 78
+    },
+    {
+      "level": 2,
+      "tickets": 739,
+      "breach_rate": 0.35859269282814615,
+      "pairs": 53
+    },
+    {
+      "level": 3,
+      "tickets": 351,
+      "breach_rate": 0.24786324786324787,
+      "pairs": 42
+    },
+    {
+      "level": 4,
+      "tickets": 661,
+      "breach_rate": 0.17851739788199697,
+      "pairs": 66
+    },
+    {
+      "level": 5,
+      "tickets": 1652,
+      "breach_rate": 0.03450363196125908,
+      "pairs": 93
+    }
+  ],
+  "pairs_total": 1048,
+  "pairs_with_10_tickets": 394,
+  "teams": 24,
+  "agents": 60,
+  "skill_rows_in_db": 1048,
+  "agents_share_of_train_tickets": 0.9674927259957861
+}

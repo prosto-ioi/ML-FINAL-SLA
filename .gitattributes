@@ -1,0 +1,3 @@
+# keep the exact bytes: .bat files need CRLF, the data files must match on every system
+*.bat -text
+*.csv -text

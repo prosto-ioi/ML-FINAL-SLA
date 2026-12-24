@@ -1,0 +1,56 @@
+{
+  "1": {
+    "stage": 1,
+    "test_tickets": 3535,
+    "tickets_replayed": 1808,
+    "share_replayed": 0.5114568599717114,
+    "share_with_free_candidate": 0.9640486725663717,
+    "share_with_lowering_action": 0.9457964601769911,
+    "mean_drop_in_risk_all": 0.24576952433628318,
+    "mean_drop_in_risk_when_action": 0.25985456140350877,
+    "share_escalated": 0.030973451327433628,
+    "mean_candidates": 15.009402654867257,
+    "medium_tickets": 707,
+    "medium_share_with_lowering_action": 0.9391796322489392,
+    "high_tickets": 1101,
+    "high_share_with_lowering_action": 0.9500454132606722,
+    "action_counts": {
+      "inform team lead": 1046,
+      "move to another team": 924,
+      "reassign": 467,
+      "suggest a better agent": 319,
+      "add a supporting agent": 87,
+      "add a third agent": 79,
+      "hand over to the next shift": 70,
+      "escalate": 56,
+      "keep": 41
+    }
+  },
+  "2": {
+    "stage": 2,
+    "test_tickets": 3535,
+    "tickets_replayed": 1579,
+    "share_replayed": 0.4466760961810467,
+    "share_with_free_candidate": 0.9620012666244458,
+    "share_with_lowering_action": 0.8689043698543382,
+    "mean_drop_in_risk_all": 0.1850034198860038,
+    "mean_drop_in_risk_when_action": 0.21291574344023326,
+    "share_escalated": 0.10449651678277391,
+    "mean_candidates": 15.37872070930969,
+    "medium_tickets": 585,
+    "medium_share_with_lowering_action": 0.9282051282051282,
+    "high_tickets": 994,
+    "high_share_with_lowering_action": 0.8340040241448692,
+    "action_counts": {
+      "inform team lead": 829,
+      "move to another team": 772,
+      "reassign": 340,
+      "suggest a better agent": 260,
+      "escalate": 165,
+      "add a supporting agent": 112,
+      "add a third agent": 107,
+      "hand over to the next shift": 90,
+      "keep": 37
+    }
+  }
+}
