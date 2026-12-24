@@ -81,8 +81,12 @@ uvicorn sla.api.main:app --port 8000          # page: http://localhost:8000, API
 docker build -t sla-service . && docker run -p 8000:8000 sla-service
 ```
 
-`GET /` is a simple page for the dispatcher (Russian and English): pick a test ticket or fill in the fields, press the
-button and see the risk, the time interval, the reasons and who should take the ticket.
+`GET /` is a simple page for the dispatcher (Russian and English). Enter a new incident (category, priority, agent, time)
+and it answers two questions: is the deadline at risk, and should the incident be redirected and to whom. The time
+interval and the reasons are below. Four real test tickets are one click away.
+
+The short form is enough for a useful answer: on the test period stage 1 keeps ROC-AUC 0.843 with only category, priority,
+agent, team and times (0.853 with all fields). Without an agent it drops to 0.68, so the page calls that estimate rough.
 
 | Endpoint | Input | Output |
 |---|---|---|
