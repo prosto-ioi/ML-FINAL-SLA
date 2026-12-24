@@ -4,11 +4,12 @@
     python -m sla.pipeline train      # M1 + M2 per stage, baselines, SHAP, metrics
     python -m sla.pipeline workforce  # skill levels + SQLite workforce database
     python -m sla.pipeline replay     # decision layer on risky test tickets
+    python -m sla.pipeline queue      # sample of test tickets for the queue of the web page
     python -m sla.pipeline figures    # all report figures
     python -m sla.pipeline all        # everything above, in order
 
 Artifacts: data/processed/*.parquet, models/stage{1,2}/*.joblib,
-models/workforce.sqlite, models/model_info.json, reports/metrics/*.json,
+models/workforce.sqlite, models/model_info.json, models/queue_sample.json, reports/metrics/*.json,
 reports/figures/*.png.
 """
 from __future__ import annotations
@@ -323,13 +324,77 @@ def replay() -> dict:
 
 
 # ---------------------------------------------------------------------------
+# 5. queue of the web page
+# ---------------------------------------------------------------------------
+def queue() -> dict:
+    """Random test tickets of one working day, as the dispatcher's queue would hold them.
+
+    Every ticket is taken at the moment of its snapshot (assignment or update),
+    the same rows the test metrics are computed on. The outcome is stored next
+    to the ticket, not in it: the page shows it on request, the models never see it.
+    """
+    from .api.schemas import payload_from_snapshot
+
+    _, tables = load_tables()
+    test = pd.concat([tables[s] for s in reversed(config.STAGES)], ignore_index=True)
+    test = test[(test["split"] == "test") & test["event_at"].dt.hour.between(config.QUEUE_HOURS[0],
+                                                                           config.QUEUE_HOURS[1] - 1)]
+    days = test["event_at"].dt.strftime("%Y-%m-%d")
+    day = config.QUEUE_DAY if (days == config.QUEUE_DAY).any() else days.value_counts().index[0]
+    # a ticket that was assigned and updated on this day is kept once, at its update (stage 2)
+    rows = test[days == day].drop_duplicates("number")
+    rows = rows.sample(min(config.QUEUE_SIZE, len(rows)), random_state=config.RANDOM_STATE).sort_values("event_at")
+    out = {
+        "day": day,
+        "tickets": [{
+            "ticket": payload_from_snapshot(r),
+            "actual": {"breach": bool(r["breach"]),
+                       "hours": None if pd.isna(r["resolution_hours"]) else round(float(r["resolution_hours"]), 1)},
+        } for _, r in rows.iterrows()],
+    }
+    config.QUEUE_FILE.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    _log(f"queue: {len(out['tickets'])} test tickets of {day}")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 6. lists of the form
+# ---------------------------------------------------------------------------
+def lists() -> dict:
+    """What can be entered in the form: values of the training period with their number of incidents.
+
+    The most frequent come first. Values that depend on another field are also given per value of it:
+    subcategories and symptoms of a category, symptoms of a subcategory, places of a caller.
+    """
+    _, tables = load_tables()
+    known = tables[1][tables[1]["split"] != "test"]
+
+    def count(values: pd.Series, top: int | None = None) -> list:
+        pairs = [[str(v), int(n)] for v, n in values.value_counts().items()]
+        return sorted(pairs, key=lambda p: (-p[1], len(p[0]), p[0]))[:top]
+
+    out = {c: count(known[c]) for c in ("category", "subcategory", "u_symptom", "location", "opened_by")}
+    out["caller_id"] = count(known["caller_id"], config.FORM_CALLERS)
+    out["by_category"] = {
+        str(c): {**{f: count(g[f]) for f in ("subcategory", "u_symptom")},
+                 "symptoms_of": {str(s): count(v) for s, v in g.groupby("subcategory", observed=True)["u_symptom"]}}
+        for c, g in known.groupby("category", observed=True)}
+    callers = known[known["caller_id"].isin([v for v, _ in out["caller_id"]])]
+    out["places"] = {str(c): count(v) for c, v in callers.groupby("caller_id", observed=True)["location"]}
+    config.FORM_LISTS_FILE.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    _log(f"lists: {len(out['category'])} categories, {len(out['subcategory'])} subcategories")
+    return out
+
+
+# ---------------------------------------------------------------------------
 def figures() -> None:
     from .plots import make_all_figures
 
     make_all_figures()
 
 
-STEPS = {"prepare": prepare, "train": train, "workforce": workforce, "replay": replay, "figures": figures}
+STEPS = {"prepare": prepare, "train": train, "workforce": workforce, "replay": replay, "queue": queue,
+         "lists": lists, "figures": figures}
 
 
 def main() -> None:

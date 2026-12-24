@@ -1,7 +1,7 @@
 """Request and response models of the API (Pydantic)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 import pandas as pd
@@ -113,6 +113,7 @@ class RecommendationOut(PredictionOut):
 class AgentOut(BaseModel):
     agent_id: str
     team_id: str
+    teams: list[str] = Field(..., description="every team the agent works in, the main one first")
     shift: str
     work_days: str
     status: str
@@ -132,9 +133,72 @@ class LoadOut(BaseModel):
     status: str
 
 
+class Outcome(BaseModel):
+    """What the log says about the ticket afterwards. Never an input of the models."""
+
+    breach: bool
+    hours: float | None = None
+
+
+class QueueItem(BaseModel):
+    ticket: dict
+    breach_probability: float = Field(..., ge=0, le=1)
+    risk_tier: Literal["low", "medium", "high"]
+    resolution_hours: Interval
+    actual: Outcome
+
+
+class QueueOut(BaseModel):
+    day: str
+    tickets: list[QueueItem]
+
+
+class IncidentIn(TicketIn):
+    advised: bool = Field(False, description="the agent is the one the service suggested")
+
+    @model_validator(mode="after")
+    def _not_in_future(self):
+        # the page sends the user's local time, a container runs in UTC: allow for the time zones
+        if self.event_at > datetime.now() + timedelta(hours=14):
+            raise ValueError("event_at must not be in the future")
+        return self
+
+
+class AssignIn(BaseModel):
+    agent_id: str
+    role: Literal["main", "support"] = "main"
+    advised: bool = False
+    at: datetime
+
+
+class StateIn(BaseModel):
+    state: Literal["New", "Active", "Awaiting User Info", "Awaiting Vendor", "Awaiting Problem",
+                   "Awaiting Evidence", "Resolved"]
+    at: datetime
+
+
+class SavedIncident(BaseModel):
+    """An incident entered on the page. ``ticket`` is a ready body for /recommend."""
+
+    ticket: dict
+    breach_probability: float | None = None  # None once resolved
+    risk_tier: Literal["low", "medium", "high"] | None = None
+    resolution_hours: Interval | None = None
+    helpers: list[str]
+    settled: bool  # the advice was followed less than an hour ago: no new transfer is suggested
+    resolved_at: datetime | None
+    log: list[dict]
+
+
+class IncidentsOut(BaseModel):
+    open: list[SavedIncident]
+    resolved: list[SavedIncident]
+
+
 class HealthOut(BaseModel):
     status: Literal["ok", "degraded"]
     version: str
+    started_at: datetime
     models_loaded: dict[str, str]
     workforce_db: bool
 

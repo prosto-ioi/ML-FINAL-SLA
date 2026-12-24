@@ -18,6 +18,7 @@ os.environ.update(
     SLA_MODELS_DIR=str(TMP / "models"),
     SLA_REPORTS_DIR=str(TMP / "reports"),
     SLA_WORKFORCE_DB=str(TMP / "models" / "workforce.sqlite"),
+    SLA_INCIDENTS_DB=str(TMP / "app" / "incidents.sqlite"),
 )
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -36,12 +37,14 @@ def raw_log():
 
 @pytest.fixture(scope="session")
 def pipeline_done(raw_log):
-    """Run prepare -> train -> workforce once for all tests that need artifacts."""
+    """Run prepare -> train -> workforce -> queue -> lists once for all tests that need artifacts."""
     from sla import pipeline
 
     pipeline.prepare()
     pipeline.train()
     pipeline.workforce()
+    pipeline.queue()
+    pipeline.lists()
     return True
 
 

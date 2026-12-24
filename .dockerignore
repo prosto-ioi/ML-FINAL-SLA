@@ -1,6 +1,6 @@
 data/
 notebooks/
-reports/
+reports/figures/
 tests/
 docs/
 **/__pycache__

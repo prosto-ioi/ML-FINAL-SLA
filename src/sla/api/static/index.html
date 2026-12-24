@@ -3,421 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка инцидента: успеем ли в срок</title>
-<link rel="icon" href="data:,">
-<style>
-:root {
-  --ink: #17232e; --muted: #5a6975; --line: #cbd5da; --ground: #e9eef0; --paper: #ffffff;
-  --signal: #0b5470; --low: #2c7a4b; --medium: #a86a00; --high: #b3261e;
-  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; margin: 0; }
-h1 { font-size: 1.75rem; }
-h2 { font-size: 1.25rem; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid #f0a020; outline-offset: 2px; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
-
-header { background: var(--signal); color: #fff; }
-header .wrap { display: flex; align-items: center; gap: 24px; padding-top: 16px; padding-bottom: 16px; }
-header h1 { flex: 1; }
-#service { font-size: .9rem; }
-.lang { background: none; border: 1px solid rgba(255,255,255,.6); color: #fff; padding: 4px 12px; border-radius: 3px; cursor: pointer; }
-
-.samples { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; padding: 18px 0 14px; }
-.samples span { color: var(--muted); }
-.samples #new { margin-right: 20px; }
-.samples button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 4px 0; cursor: pointer; color: var(--signal); font-weight: 600; }
-.samples button:hover { border-color: var(--line); }
-.samples button[aria-pressed="true"] { border-color: var(--signal); color: var(--ink); }
-
-main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 48px; }
-form { background: var(--paper); padding: 20px; }
-.field { display: block; margin-bottom: 12px; }
-.field > span { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 3px; }
-.field input, .field select { width: 100%; padding: 7px 9px; border: 1px solid #93a3ad; border-radius: 3px; background: #fff; }
-.pair input { font-size: .93rem; padding-left: 7px !important; padding-right: 4px !important; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-fieldset { border: 0; padding: 0; margin: 0 0 14px; display: flex; gap: 18px; }
-legend { font-size: .9rem; color: var(--muted); margin-bottom: 3px; padding: 0; }
-summary { cursor: pointer; color: var(--signal); font-weight: 600; margin: 4px 0 12px; }
-.go { width: 100%; background: var(--signal); color: #fff; border: 0; border-radius: 3px; padding: 12px; font-weight: 600; font-size: 1.05rem; cursor: pointer; }
-.go:hover { background: #083f55; }
-.go:disabled { opacity: .6; cursor: progress; }
-#error { color: var(--high); margin: 12px 0 0; }
-#error:empty { display: none; }
-
-#result { min-width: 0; background: var(--paper); padding: 24px 28px 28px; }
-#result[aria-busy="true"] { opacity: .55; }
-#result.stale .answer { opacity: .4; }
-#stale { background: #fff3d6; padding: 8px 12px; margin: 0 0 16px; }
-.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
-.answers h2 { font: inherit; color: var(--muted); }
-.verdict { font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1.15; }
-.answers p { margin: 0; } .answers .verdict { margin: 2px 0 8px; }
-.empty { font-size: 1.1rem; max-width: 34em; }
-.tone-low { color: var(--low); } .tone-medium { color: var(--medium); } .tone-high { color: var(--high); }
-section { margin-top: 30px; }
-section > p { margin: 4px 0 0; }
-.note { color: var(--muted); font-size: .9rem; }
-
-/* the two rulers: risk and time */
-.ruler { position: relative; height: 78px; margin-top: 12px; }
-.ruler .bar { position: absolute; left: 0; right: 0; top: 32px; height: 14px; background: #dfe6e9; }
-.ruler .bar i { position: absolute; top: 0; bottom: 0; }
-.ruler .tick { position: absolute; top: 50px; transform: translateX(-50%); font-size: .82rem; color: var(--muted); white-space: nowrap; }
-.ruler .tick::before { content: ""; position: absolute; left: 50%; top: -5px; height: 5px; border-left: 1px solid #93a3ad; }
-.ruler .tick:first-of-type.edge { transform: none; } .ruler .tick:first-of-type.edge::before { left: 0; }
-.ruler .tick.last { transform: translateX(-100%); } .ruler .tick.last::before { left: 100%; }
-.ruler .pin { position: absolute; top: 0; height: 50px; border-left: 3px solid var(--ink); font-family: var(--display); font-weight: 600; white-space: nowrap; }
-.ruler .pin span { position: absolute; left: 5px; top: -2px; }
-.ruler .pin.left span { left: auto; right: 8px; }
-.ruler .pin.soft { border-left-style: dashed; }
-.ruler .pin span { background: var(--paper); }
-.ruler.two { height: 100px; } .ruler.two .bar { top: 54px; } .ruler.two .tick { top: 72px; } .ruler.two .pin { height: 72px; } .ruler.two .pin.soft { top: 24px; height: 48px; }
-
-ol.actions { list-style: none; margin: 10px 0 0; padding: 0; }
-.actions li { padding: 12px 0; border-top: 1px solid var(--line); }
-.actions li:first-child { border-top: 0; padding-top: 0; }
-.actions strong { display: block; font-size: 1.1rem; }
-
-.factors { margin: 10px 0 0; display: grid; grid-template-columns: max-content max-content 1fr; gap: 8px 28px; }
-.factors dt { font-weight: 600; } .factors dd { margin: 0; }
-.up { color: var(--high); } .down { color: var(--low); }
-
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; margin-top: 10px; }
-th { text-align: left; font-weight: 400; color: var(--muted); font-size: .9rem; }
-th, td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
-tr.pick td { font-weight: 600; background: #e3f0f4; }
-tr.pick td:first-child { box-shadow: -8px 0 0 #e3f0f4; }
-
-@media (max-width: 860px) {
-  main { grid-template-columns: minmax(0, 1fr); }
-  #result { padding: 20px; }
-  .answers { grid-template-columns: 1fr; }
-  .verdict { font-size: 1.7rem; }
-  .ruler .tick.wide { display: none; } .ruler .pin { font-size: .85rem; }
-  .factors { grid-template-columns: 1fr; gap: 2px; } .factors dd.end { margin-bottom: 10px; }
-  header .wrap { flex-wrap: wrap; gap: 8px 16px; } header h1 { flex-basis: 100%; font-size: 1.4rem; }
-}
-</style>
+<title>Контроль SLA</title>
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/js/app.js"></script>
 </head>
 <body>
 <header><div class="wrap">
-  <h1 data-t="title"></h1><span id="service" role="status"></span>
+  <span class="brand"><img src="/static/icon.svg" alt="" width="32" height="32"><span data-t="brand"></span></span>
+  <nav>
+    <a href="#new" data-view="check" data-t="nav.check"></a>
+    <a href="#queue" data-view="queue" data-t="nav.queue"></a>
+    <a href="#agents" data-view="agents" data-t="nav.agents"></a>
+    <a href="#model" data-view="model" data-t="nav.model"></a>
+  </nav>
+  <span id="service" role="status"></span>
   <button class="lang" id="lang" type="button"></button>
 </div></header>
 
-<div class="wrap">
-  <div class="samples"><button type="button" id="new" data-t="fresh"></button><span data-t="samples"></span><span id="samples" style="display:contents"></span></div>
-  <main>
-    <form id="form" novalidate>
-      <fieldset><legend data-t="stage"></legend>
-        <label><input type="radio" name="stage" value="1" checked> <span data-t="stage1"></span></label>
-        <label><input type="radio" name="stage" value="2"> <span data-t="stage2"></span></label>
-      </fieldset>
-      <div class="pair">
-        <label class="field"><span data-t="category"></span><input name="category" list="categories"></label>
-        <label class="field"><span data-t="subcategory"></span><input name="subcategory"></label>
+<main class="wrap">
+
+  <!-- 1. Incidents: agents on the left, a new incident or the saved ones on the right -->
+  <div id="view-check" hidden>
+    <div class="title-line">
+      <h1 data-t="title"></h1>
+      <div class="tabs">
+        <a href="#new" data-t="fresh"></a>
+        <a href="#current"><span data-t="current"></span><b id="open-count"></b></a>
       </div>
-      <datalist id="categories"></datalist>
-      <label class="field"><span data-t="priority"></span><select name="priority"></select></label>
-      <div class="pair">
-        <label class="field"><span data-t="agent"></span><select name="assigned_to"></select></label>
-        <label class="field"><span data-t="team"></span><select name="assignment_group"></select></label>
-      </div>
-      <label class="field"><span data-t="opened"></span><input name="opened_at" type="datetime-local"></label>
-      <label class="field"><span id="nowLabel"></span><input name="event_at" type="datetime-local"></label>
-      <div class="pair" id="stage2only">
-        <label class="field"><span data-t="state"></span><select name="incident_state"></select></label>
-        <label class="field"><span data-t="reassign"></span><input name="reassignment_count" type="number" min="0"></label>
-      </div>
-      <details><summary data-t="more"></summary>
-        <label class="field"><span data-t="number"></span><input name="number"></label>
-        <label class="field stage2"><span data-t="assigned"></span><input name="assigned_at" type="datetime-local"></label>
-        <div class="pair">
-          <label class="field"><span data-t="impact"></span><select name="impact"></select></label>
-          <label class="field"><span data-t="urgency"></span><select name="urgency"></select></label>
-          <label class="field"><span data-t="symptom"></span><input name="u_symptom"></label>
-          <label class="field"><span data-t="location"></span><input name="location"></label>
-          <label class="field"><span data-t="contact"></span><select name="contact_type"></select></label>
-          <label class="field"><span data-t="caller"></span><input name="caller_id"></label>
-          <label class="field"><span data-t="openedBy"></span><input name="opened_by"></label>
-          <label class="field stage2"><span data-t="reopen"></span><input name="reopen_count" type="number" min="0"></label>
-          <label class="field stage2"><span data-t="updates"></span><input name="sys_mod_count" type="number" min="0"></label>
-        </div>
+    </div>
+    <div class="desk">
+      <details id="team" class="panel team" open>
+        <summary><h2 id="team-title"></h2><span id="team-when"></span></summary>
+        <div id="team-body"></div>
       </details>
-      <button class="go" data-t="go"></button>
-      <p id="error" role="alert"></p>
+      <div class="work">
+        <div id="tab-new" class="split form-first">
+          <form id="form" class="panel" novalidate>
+            <div class="pair">
+              <label class="field"><span data-t="category"></span><input name="category"></label>
+              <label class="field"><span data-t="subcategory"></span><input name="subcategory"></label>
+            </div>
+            <p class="note hint" data-t="codes"></p>
+            <label class="field"><span data-t="priority"></span><select name="priority"></select></label>
+            <div class="pair">
+              <label class="field"><span data-t="agent"></span><select name="assigned_to"></select></label>
+              <label class="field"><span data-t="team"></span><select name="assignment_group"></select></label>
+            </div>
+            <label class="field"><span data-t="opened"></span><input name="opened_at" type="datetime-local"></label>
+            <label class="field"><span data-t="assigning"></span><input name="event_at" type="datetime-local"></label>
+            <p id="date-error" class="error" role="alert"></p>
+            <details><summary data-t="more"></summary>
+              <p class="note hint" data-t="optional"></p>
+              <label class="field"><span data-t="number"></span><input name="number"></label>
+              <div class="pair">
+                <label class="field"><span data-t="impact"></span><select name="impact"></select></label>
+                <label class="field"><span data-t="urgency"></span><select name="urgency"></select></label>
+                <label class="field"><span data-t="symptom"></span><input name="u_symptom"></label>
+                <label class="field"><span data-t="contact"></span><select name="contact_type"></select></label>
+                <label class="field"><span data-t="caller"></span><input name="caller_id"></label>
+                <label class="field"><span data-t="location"></span><input name="location"></label>
+                <label class="field"><span data-t="openedBy"></span><input name="opened_by"></label>
+              </div>
+            </details>
+            <button class="go" data-t="go"></button>
+            <p id="error" class="error" role="alert"></p>
+          </form>
+          <div id="result" class="panel" aria-live="polite"></div>
+        </div>
+        <div id="tab-current" class="split list-first" hidden>
+          <div>
+            <p id="current-error" class="error" role="alert"></p>
+            <div id="current-list"></div>
+          </div>
+          <div id="current-detail" class="panel" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Queue: which incidents need a decision, and the decision for the selected one -->
+  <div id="view-queue" hidden>
+    <h1 data-t="q.title"></h1>
+    <div id="queue-failure"></div>
+    <div id="queue-body" hidden>
+      <p class="intro" id="queue-intro"></p>
+      <div class="bar-line">
+        <label class="switch"><input type="checkbox" id="outcome"> <span data-t="q.outcome"></span></label>
+        <div id="queue-moved" class="moved" role="status" hidden></div>
+      </div>
+      <p id="queue-error" class="error" role="alert"></p>
+      <div class="split">
+        <div id="queue-list"></div>
+        <div id="detail" class="panel" tabindex="-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Agents: who is on shift and how busy they are -->
+  <div id="view-agents" hidden>
+    <h1 data-t="a.title"></h1>
+    <p class="intro" data-t="a.intro"></p>
+    <form id="agents-form" class="filters">
+      <label class="field"><span data-t="a.at"></span><input name="at" type="datetime-local"></label>
+      <label class="field"><span data-t="a.team"></span><select name="team"></select></label>
+      <label class="field"><span data-t="a.category"></span><select name="category"></select></label>
     </form>
-    <div id="result" aria-live="polite"></div>
-  </main>
-</div>
+    <div id="agents-body" class="panel"></div>
+  </div>
 
-<script>
-"use strict";
-const EXAMPLES = {
-  low: {"number": "INC0028147", "stage": 2, "opened_at": "2016-05-11T07:53", "event_at": "2016-05-11T08:49", "assigned_at": "2016-05-11T08:49", "category": "Category 61", "subcategory": "Subcategory 36", "u_symptom": "Symptom 491", "location": "Location 161", "contact_type": "Phone", "caller_id": "Caller 4017", "opened_by": "Opened by  17", "assignment_group": "Team 8", "assigned_to": "Agent 34", "priority": "3 - Moderate", "impact": "2 - Medium", "urgency": "2 - Medium", "incident_state": "Active", "reassignment_count": 0, "reopen_count": 0, "sys_mod_count": 2},
-  medium: {"number": "INC0028225", "stage": 2, "opened_at": "2016-05-11T09:10", "event_at": "2016-05-11T12:18", "assigned_at": "2016-05-11T12:18", "category": "Category 61", "subcategory": "Subcategory 36", "u_symptom": "Symptom 458", "location": "Location 204", "contact_type": "Phone", "caller_id": "Caller 4739", "opened_by": "Opened by  17", "assignment_group": "Team 8", "assigned_to": "Agent 12", "priority": "3 - Moderate", "impact": "2 - Medium", "urgency": "2 - Medium", "incident_state": "Active", "reassignment_count": 0, "reopen_count": 0, "sys_mod_count": 1},
-  high: {"number": "INC0030924", "stage": 2, "opened_at": "2016-05-18T15:49", "event_at": "2016-05-19T22:37", "assigned_at": "2016-05-18T15:54", "category": "Category 57", "subcategory": "Subcategory 170", "u_symptom": "Symptom 566", "location": "Location 54", "contact_type": "Phone", "caller_id": "Caller 4688", "opened_by": "Opened by  17", "assignment_group": "Team 1", "assigned_to": "Agent 17", "priority": "3 - Moderate", "impact": "2 - Medium", "urgency": "2 - Medium", "incident_state": "New", "reassignment_count": 2, "reopen_count": 0, "sys_mod_count": 2},
-  critical: {"number": "INC0028137", "stage": 1, "opened_at": "2016-05-11T07:15", "event_at": "2016-05-11T07:28", "assigned_at": "2016-05-11T07:28", "category": "Category 57", "subcategory": "Subcategory 170", "location": "Location 143", "contact_type": "Phone", "caller_id": "Caller 4644", "opened_by": "Opened by  17", "assignment_group": "Team 12", "assigned_to": "Agent 1", "priority": "1 - Critical", "impact": "1 - High", "urgency": "1 - High", "incident_state": "Active", "reassignment_count": 0, "reopen_count": 0, "sys_mod_count": 0}
-};
-const CATEGORIES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 61, 62, 63];
-
-const T = {
-  ru: {
-    title: "Проверка инцидента: успеем ли в срок", other: "English", loading: "Загружаю модели…", ready: "Сервис работает", degraded: "Модели не загружены",
-    fresh: "Новый инцидент", samples: "или пример из теста:", low: "спокойный", medium: "на контроле", high: "под угрозой", critical: "критический",
-    stage: "Что проверяем", stage1: "новый", stage2: "уже в работе", number: "Номер инцидента", category: "Категория", priority: "Приоритет",
-    team: "Команда", agent: "Исполнитель", opened: "Открыт", now: "Момент проверки", assigning: "Назначаем исполнителя в", state: "Статус", reassign: "Переназначений",
-    more: "Ещё поля, уточняют прогноз", assigned: "Назначен", impact: "Влияние", urgency: "Срочность", subcategory: "Подкатегория", symptom: "Симптом",
-    location: "Место", contact: "Как обратились", caller: "У кого проблема", openedBy: "Кто сообщил", reopen: "Открыт повторно, раз", updates: "Изменений",
-    go: "Проверить инцидент", none: "не указано", noAgent: "не назначен", eg: "57",
-    empty: "Внесите данные инцидента", emptyText: "Нужны категория, приоритет, исполнитель и время. Сервис ответит на два вопроса: есть ли риск сорвать срок и нужно ли перенаправить инцидент.",
-    askRisk: "Есть ли риск сорвать срок?", verdict: { low: "Почти нет", medium: "Да, средний", high: "Да, высокий" },
-    lead: p => `Вероятность не уложиться в SLA: ${p}%.`, rough: "Исполнитель не выбран, поэтому оценка грубая.",
-    askMove: "Нужно ли перенаправить?", askAssign: "Кому назначить?", yes: a => `Да, на ${a}`, maybe: a => `Лучше да, на ${a}`, no: "Нет", lead2: "Решает руководитель", noOne: "Пока некому", anyone: "Как обычно",
-    stays: a => `Пусть остаётся у ${a}.`, anyoneWhy: "Риск низкий, особый исполнитель не нужен.",
-    risk: "Риск", pinNow: p => `сейчас ${p}%`, pinAfter: p => `станет ${p}%`, riskScale: "До 20% риск низкий, от 40% высокий.",
-    time: "Сколько займёт решение", timeText: (a, m, b) => `Скорее всего, от ${a} до ${b} с момента открытия, середина прогноза ${m}`,
-    timeNote: "При проверке на новых инцидентах в такой интервал попали 74%.", spent: h => `прошло ${h}`, median: h => `середина ${h}`,
-    todo: "Что ещё сделать", why: "Почему такой риск", up: "повышает риск", down: "снижает риск",
-    free: "Кто может взять", freeNote: "Свободные агенты на смене с навыком от 3 до 5 в этой категории. Смены и загрузка смоделированы. Часть агентов объединяет нескольких редких исполнителей.",
-    freeNone: "Сейчас нет свободного агента с навыком от 3 в этой категории.",
-    cols: ["Агент", "Команда", "Навык", "Смена", "Инцидентов сейчас"], of: (a, b) => `${a} из ${b}`,
-    act: { "keep": "Ничего не менять", "reassign": "Передать: {a}", "move to another team": "Передать: {a}", "suggest a better agent": "Можно передать: {a}",
-      "inform team lead": "Сообщить руководителю команды", "escalate": "Передать решение руководителю", "add a supporting agent": "Подключить второго агента: {a}",
-      "add a third agent": "Подключить третьего агента: {a}", "hand over to the next shift": "Передать следующей смене: {a}" },
-    actWhy: { "keepMed": "Никто из свободных агентов не снижает риск заметно.",
-      "reassign": "Та же команда", "suggest a better agent": "Та же команда", "move to another team": "Другая команда, {t}",
-      "inform team lead": "Риск высокий, руководитель должен знать о передаче.", "escalate": "Свободного агента, который снизит риск, сейчас нет.",
-      "add a supporting agent": "Для приоритета High и Critical сразу нужны двое", "add a third agent": "Риск выше 40% даже с двумя агентами",
-      "hand over to the next shift": "Смена исполнителя закончится раньше, чем инцидент будет решён" },
-    skill: (s, n) => `навык ${s} из 5, инцидентов сейчас: ${n}`, drop: (a, b) => `по прогнозу риск ${a}% станет ${b}%`,
-    stale: "Поля изменены. Нажмите «Проверить инцидент», чтобы пересчитать.",
-    errDown: "Сервис не отвечает. Запустите run_service.bat и обновите страницу.", errOpened: "Укажите, когда инцидент открыт.", errCategory: "Укажите категорию: без неё не подобрать исполнителя.",
-    errEvent: "Инцидент открыт позже, чем вы его проверяете. Исправьте даты.", errAssigned: "Время назначения должно быть между открытием и моментом проверки. Исправьте его в дополнительных полях.",
-    errOther: f => `Проверьте поля: ${f}.`,
-    unit: { m: "мин", h: "ч", d: "дн." }, ticks: ["0", "1 ч", "4 ч", "1 день", "3 дня", "неделя", "месяц", "3 месяца"],
-    factor: { category: "Категория", subcategory: "Подкатегория", u_symptom: "Симптом", location: "Место", contact_type: "Как обратились", caller_id: "У кого проблема", opened_by: "Кто сообщил",
-      assignment_group: "Команда", assigned_to: "Исполнитель", incident_state: "Статус", open_hour: "Час открытия", open_weekday: "День недели", open_month: "Месяц открытия", open_is_weekend: "Открыт в выходной",
-      hours_to_assignment: "Время до назначения", priority_level: "Приоритет", impact_level: "Влияние", urgency_level: "Срочность", reassignment_count: "Переназначений", reopen_count: "Открыт повторно", sys_mod_count: "Изменений", hours_spent: "Уже прошло" },
-  },
-  en: {
-    title: "Incident check: will it miss the SLA?", other: "Русский", loading: "Loading models…", ready: "Service is running", degraded: "Models are not loaded",
-    fresh: "New incident", samples: "or a test example:", low: "calm", medium: "to watch", high: "at risk", critical: "critical",
-    stage: "What we check", stage1: "new", stage2: "already in progress", number: "Incident number", category: "Category", priority: "Priority",
-    team: "Team", agent: "Agent", opened: "Opened", now: "Moment of the check", assigning: "Assigning the agent at", state: "State", reassign: "Reassignments",
-    more: "More fields, for a finer forecast", assigned: "Assigned", impact: "Impact", urgency: "Urgency", subcategory: "Subcategory", symptom: "Symptom",
-    location: "Location", contact: "Channel", caller: "Affected user", openedBy: "Reported by", reopen: "Times reopened", updates: "Updates",
-    go: "Check the incident", none: "not set", noAgent: "not assigned", eg: "57",
-    empty: "Enter the incident", emptyText: "Category, priority, agent and time are needed. The service answers two questions: is there a risk of missing the deadline, and should the incident be redirected.",
-    askRisk: "Is the deadline at risk?", verdict: { low: "Hardly", medium: "Yes, medium", high: "Yes, high" },
-    lead: p => `Probability of missing the SLA: ${p}%.`, rough: "No agent is chosen, so this is a rough estimate.",
-    askMove: "Should it be redirected?", askAssign: "Who should take it?", yes: a => `Yes, to ${a}`, maybe: a => `Better yes, to ${a}`, no: "No", lead2: "The team lead decides", noOne: "Nobody yet", anyone: "As usual",
-    stays: a => `It stays with ${a}.`, anyoneWhy: "The risk is low, no special agent is needed.",
-    risk: "Risk", pinNow: p => `now ${p}%`, pinAfter: p => `then ${p}%`, riskScale: "Below 20% is low, above 40% is high.",
-    time: "How long it will take", timeText: (a, m, b) => `Most likely ${a} to ${b} from opening, with ${m} in the middle of the forecast`,
-    timeNote: "On new incidents, 74% finished inside this interval.", spent: h => `spent ${h}`, median: h => `middle ${h}`,
-    todo: "What else to do", why: "Why this risk", up: "raises the risk", down: "lowers the risk",
-    free: "Who can take it", freeNote: "Free agents on shift with skill 3 to 5 in this category. Shifts and load are simulated. Some agents pool several rare resolvers.",
-    freeNone: "No free agent with skill 3 or higher in this category right now.",
-    cols: ["Agent", "Team", "Skill", "Shift", "Incidents now"], of: (a, b) => `${a} of ${b}`,
-    act: { "keep": "Change nothing", "reassign": "Reassign to {a}", "move to another team": "Reassign to {a}", "suggest a better agent": "Could go to {a}",
-      "inform team lead": "Inform the team lead", "escalate": "Escalate to the team lead", "add a supporting agent": "Add a second agent: {a}",
-      "add a third agent": "Add a third agent: {a}", "hand over to the next shift": "Hand over to the next shift: {a}" },
-    actWhy: { "keepMed": "No free agent lowers the risk noticeably.",
-      "reassign": "Same team", "suggest a better agent": "Same team", "move to another team": "Another team, {t}",
-      "inform team lead": "The risk is high, the lead should know about the change.", "escalate": "No free agent lowers the risk right now.",
-      "add a supporting agent": "High and Critical incidents get two agents from the start", "add a third agent": "The risk stays above 40% with two agents",
-      "hand over to the next shift": "The agent's shift ends before the incident will be solved" },
-    skill: (s, n) => `skill ${s} of 5, incidents now: ${n}`, drop: (a, b) => `predicted risk goes from ${a}% to ${b}%`,
-    stale: "Fields changed. Press “Check the incident” to update the answer.",
-    errDown: "The service does not answer. Start run_service.bat and reload the page.", errOpened: "Enter when the incident was opened.", errCategory: "Enter the category: without it no agent can be suggested.",
-    errEvent: "The incident is opened later than the moment of the check. Fix the dates.", errAssigned: "The assignment time must be between opening and the moment of the check. Fix it in the extra fields.",
-    errOther: f => `Check these fields: ${f}.`,
-    unit: { m: "min", h: "h", d: "days" }, ticks: ["0", "1 h", "4 h", "1 day", "3 days", "week", "month", "3 months"],
-    factor: null,
-  },
-};
-const TICK_HOURS = [0, 1, 4, 24, 72, 168, 720, 2160];
-const OPTIONS = {
-  priority: ["1 - Critical", "2 - High", "3 - Moderate", "4 - Low"], impact: ["1 - High", "2 - Medium", "3 - Low"], urgency: ["1 - High", "2 - Medium", "3 - Low"],
-  incident_state: ["New", "Active", "Awaiting User Info", "Awaiting Vendor", "Awaiting Problem", "Awaiting Evidence"],
-  contact_type: ["Phone", "Email", "Self service", "IVR", "Direct opening"],
-  assignment_group: Array.from({ length: 24 }, (_, i) => `Team ${i + 1}`), assigned_to: Array.from({ length: 60 }, (_, i) => `Agent ${i + 1}`),
-};
-const NUMBERS = ["reassignment_count", "reopen_count", "sys_mod_count"];
-
-// Impact and urgency that go with each priority in the log.
-const LEVELS = { "1 - Critical": ["1 - High", "1 - High"], "2 - High": ["2 - Medium", "1 - High"], "3 - Moderate": ["2 - Medium", "2 - Medium"], "4 - Low": ["3 - Low", "3 - Low"] };
-
-let teams = {}, autoTeam = false;
-let lang = "ru", current = "new", health = null, last = null, stale = false, request = 0;
-try { lang = localStorage.getItem("sla-lang") === "en" ? "en" : "ru"; } catch {}
-const $ = id => document.getElementById(id), form = $("form"), t = () => T[lang];
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
-const pct = p => Math.round(p * 100);
-
-function dur(h) {
-  const u = t().unit, f = x => x.toLocaleString(lang, { maximumFractionDigits: x < 10 ? 1 : 0 });
-  return h < 1 ? `${Math.round(h * 60)}\u00a0${u.m}` : h < 48 ? `${f(h)}\u00a0${u.h}` : `${f(h / 24)}\u00a0${u.d}`;
-}
-
-function fillSelects() {
-  for (const [name, values] of Object.entries(OPTIONS)) {
-    const s = form.elements[name], old = s.value;
-    s.replaceChildren(...(/^(priority|impact|urgency)$/.test(name) ? [] : [new Option(name === "assigned_to" ? t().noAgent : t().none, "")]), ...values.map(v => new Option(v, v)));
-    s.value = old;
-  }
-}
-function setStageFields() {
-  const first = form.elements.stage.value === "1";
-  form.querySelectorAll("#stage2only, .stage2").forEach(n => { n.style.display = first ? "none" : ""; });
-  $("nowLabel").textContent = first ? t().assigning : t().now;
-}
-const local = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
-function newIncident() {
-  current = "new"; form.reset(); form.elements.priority.value = "3 - Moderate"; setLevels(); form.elements.contact_type.value = "Phone";
-  form.elements.opened_at.value = local(new Date(Date.now() - 5 * 6e4)); form.elements.event_at.value = local(new Date());   // 5 min: median time to assignment in the log
-  request++; last = null; stale = false; autoTeam = false; $("error").textContent = ""; form.querySelector(".go").disabled = false; $("result").removeAttribute("aria-busy");
-  setStageFields(); drawSamples(); draw();
-}
-function setLevels() { [form.elements.impact.value, form.elements.urgency.value] = LEVELS[form.elements.priority.value]; }
-function loadExample(key) {
-  current = key; const x = EXAMPLES[key];
-  for (const e of form.elements) if (e.name && e.name !== "stage") e.value = x[e.name] ?? "";
-  form.elements.stage.value = String(x.stage); autoTeam = false; setStageFields(); drawSamples(); check();
-}
-function readForm() {
-  const b = { stage: Number(form.elements.stage.value) };
-  for (const e of form.elements) {
-    if (!e.name || e.name === "stage" || e.value.trim() === "") continue;
-    if (b.stage === 1 && (e.name === "incident_state" || e.name === "assigned_at" || NUMBERS.includes(e.name))) continue;
-    b[e.name] = NUMBERS.includes(e.name) ? Number(e.value) : e.value;   // no trim: "Opened by  17" has two spaces in the log
-  }
-  for (const [name, word] of [["category", "Category"], ["subcategory", "Subcategory"]]) if (/^\s*\d+\s*$/.test(b[name] ?? "")) b[name] = `${word} ${b[name].trim()}`;
-  return b;
-}
-
-async function check() {
-  const L = t(), body = readForm(), id = ++request; $("error").textContent = "";
-  if (!body.category) { $("error").textContent = L.errCategory; form.elements.category.focus(); return; }
-  if (!body.opened_at) { $("error").textContent = L.errOpened; return; }
-  const button = form.querySelector(".go"); button.disabled = true; $("result").setAttribute("aria-busy", "true");
-  try {
-    const r = await fetch("/recommend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const data = await r.json(); if (id !== request) return;
-    if (!r.ok) { $("error").textContent = explain(data); return; }
-    const q = new URLSearchParams({ category: body.category || "-" }); if (body.event_at) q.set("at", body.event_at);
-    const agents = await (await fetch(`/agents?${q}`)).json(); if (id !== request) return;
-    last = { data, body, free: agents.filter(a => a.status === "on shift" && a.skill_level >= 3 && a.active_tickets < a.capacity && a.agent_id !== body.assigned_to) };
-    stale = false; draw(); if (innerWidth <= 860) $("result").scrollIntoView({ block: "start" });
-  } catch { if (id === request) $("error").textContent = L.errDown; }
-  finally { if (id === request) { button.disabled = false; $("result").removeAttribute("aria-busy"); } }
-}
-function explain(d) {
-  const L = t(); if (!Array.isArray(d.detail)) return L.degraded;
-  const m = d.detail.map(x => x.msg).join(" ");
-  if (m.includes("event_at must")) return L.errEvent; if (m.includes("assigned_at must")) return L.errAssigned;
-  return L.errOther([...new Set(d.detail.map(x => { const e = form.elements[x.loc.at(-1)]; return e?.closest?.("label")?.firstElementChild.textContent ?? x.loc.at(-1); }))].join(", "));
-}
-
-function pin(x, text, cls = "") { const p = el("div", { className: `pin ${cls} ${x > (innerWidth <= 860 ? 55 : 72) ? "left" : ""}` }, el("span", { textContent: text })); p.style.left = `${x}%`; return p; }
-function ruler(ticks, bands, pins, label) {
-  const bar = el("div", { className: "bar" });
-  for (const [a, b, color] of bands) { const i = el("i"); i.style.cssText = `left:${a}%;width:${Math.max(b - a, .6)}%;background:${color}`; bar.append(i); }
-  const r = el("div", { className: "ruler" }, bar, ...ticks.map(([x, s], i) => { const n = el("span", { className: `tick ${i === 0 ? "edge" : ""} ${x > 99 ? "last" : ""}`, textContent: s }); if (s === t().ticks[4]) n.classList.add("wide"); n.style.left = `${x}%`; return n; }), ...pins);
-  r.setAttribute("role", "img"); r.setAttribute("aria-label", label); return r;
-}
-
-function draw() {
-  const box = $("result"), L = t(); box.replaceChildren();
-  if (!last) { box.append(el("div", { className: "empty" }, el("h2", { textContent: L.empty }), el("p", { textContent: L.emptyText }))); return; }
-  const { data: d, body, free } = last, p = pct(d.breach_probability), main = d.actions.find(a => a.agent_id && a.gain > 0 && /reassign|another team|better/.test(a.action));
-  box.classList.toggle("stale", stale); if (stale) box.append(el("p", { id: "stale", textContent: L.stale }));
-  const out = el("div", { className: "answer" }); box.append(out);
-
-  // 1. the two answers: is there a risk, should the incident go to someone else
-  const agent = body.assigned_to, escalate = d.actions.some(a => a.action === "escalate");
-  let move, why, tone = "";
-  if (main) {
-    move = !agent ? main.agent_id : d.risk_tier === "high" ? L.yes(main.agent_id) : L.maybe(main.agent_id);
-    why = [main.action === "move to another team" ? L.actWhy[main.action].replace("{t}", main.team_id) : agent ? L.actWhy.reassign : main.team_id, L.skill(main.skill_level, main.active_tickets), L.drop(p, pct(main.risk_after))].join("; ") + ".";
-    why = why[0].toUpperCase() + why.slice(1);
-  } else if (d.risk_tier === "low") { move = agent ? L.no : L.anyone; why = agent ? L.stays(agent) : L.anyoneWhy; }
-  else { move = escalate ? L.lead2 : agent ? L.no : L.noOne; why = escalate ? L.actWhy.escalate : L.actWhy.keepMed; }
-  const cell = (q, a, cls, text) => el("div", {}, el("h2", { textContent: q }), el("p", { className: `verdict ${cls}`, textContent: a }), el("p", { textContent: text }));
-  out.append(el("div", { className: "answers" },
-    cell(L.askRisk, L.verdict[d.risk_tier], `tone-${d.risk_tier}`, L.lead(p) + (agent ? "" : ` ${L.rough}`)),
-    cell(agent ? L.askMove : L.askAssign, move, "", why)));
-
-  // the other suggestions
-  const rest = d.actions.filter(a => a !== main && a.action !== "keep" && (a.action !== "escalate" || d.risk_tier === "low"));
-  if (rest.length) out.append(el("section", {}, el("h2", { textContent: L.todo }), el("ol", { className: "actions" }, ...rest.map(a => {
-    const parts = [(L.actWhy[a.action] ?? a.reason).replace("{t}", a.team_id)]; if (a.skill_level) parts.push(L.skill(a.skill_level, a.active_tickets));
-    return el("li", {}, el("strong", { textContent: (L.act[a.action] ?? a.action).replace("{a}", a.agent_id) }), el("span", { textContent: parts.length > 1 ? parts.join("; ") + "." : parts[0] }));
-  }))));
-
-  // 2. risk ruler
-  const pins = [pin(p, L.pinNow(p))];
-  if (main) { const x = pct(main.risk_after), q = pin(x, L.pinAfter(x), "soft"); q.classList.toggle("left", x > 10); pins.unshift(q); }
-  const risk = ruler([[0, "0"], [20, "20%"], [40, "40%"], [100, "100%"]], [[0, 20, "#a9cdb6"], [20, 40, "#ecd08f"], [40, 100, "#e5aaa5"]], pins, L.lead(p));
-  risk.classList.toggle("two", !!main);
-  out.append(el("section", {}, el("h2", { textContent: L.risk }), risk, el("p", { className: "note", textContent: L.riskScale })));
-
-  // 3. time ruler, log scale because tickets take from minutes to months
-  const h = d.resolution_hours, top = Math.max(720, h.q90 * 1.15), X = v => Math.min(100, 100 * Math.log1p(v) / Math.log1p(top));
-  const spent = body.event_at ? (new Date(body.event_at) - new Date(body.opened_at)) / 36e5 : 0;
-  const text = L.timeText(dur(h.q10), dur(h.q50), dur(h.q90)).replace(/\.?$/, "."), tp = [pin(X(h.q50), L.median(dur(h.q50)))];
-  const rows = [ruler(TICK_HOURS.map((v, i) => [X(v), L.ticks[i], v]).filter(k => k[2] <= top), [[X(h.q10), X(h.q90), "#7fb0c3"]], tp, text)];
-  out.append(el("section", {}, el("h2", { textContent: L.time }), el("p", { textContent: text + (spent > 0 && d.stage === 2 ? ` ${L.spent(dur(spent))[0].toUpperCase()}${L.spent(dur(spent)).slice(1)}.` : "") }), ...rows, el("p", { className: "note", textContent: L.timeNote })));
-
-  // 4. why
-  const dl = el("dl", { className: "factors" });
-  for (const f of d.top_factors) { const up = f.shap > 0, plain = body[f.feature.replace("_level", "")], name = L.factor?.[f.feature] ?? f.name[0].toUpperCase() + f.name.slice(1), opened = new Date(body.opened_at),
-      v = f.feature.endsWith("_level") ? plain : f.feature === "open_month" ? opened.toLocaleString(lang, { month: "long" }) : f.feature === "open_weekday" ? opened.toLocaleString(lang, { weekday: "long" })
-        : f.feature === "hours_spent" ? dur(spent) : /^[\d.]+ h$/.test(f.value) ? dur(parseFloat(f.value)) : f.value;
-    dl.append(el("dt", { textContent: name }), el("dd", { textContent: v }), el("dd", { className: `end ${up ? "up" : "down"}`, textContent: up ? L.up : L.down })); }
-  out.append(el("section", {}, el("h2", { textContent: L.why }), dl));
-
-  // 5. who is free
-  const sec = el("section", {}, el("h2", { textContent: L.free })); out.append(sec);
-  if (!free.length) { sec.append(el("p", { textContent: L.freeNone })); return; }
-  const picks = new Set(d.actions.map(a => a.agent_id));
-  const rowsOf = free.sort((a, b) => picks.has(b.agent_id) - picks.has(a.agent_id) || b.skill_level - a.skill_level || a.active_tickets - b.active_tickets).slice(0, 10);
-  sec.append(el("p", { className: "note", textContent: L.freeNote }), el("div", { className: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...L.cols.map(c => el("th", { scope: "col", textContent: c })))),
-    el("tbody", {}, ...rowsOf.map(a => el("tr", { className: picks.has(a.agent_id) ? "pick" : "" }, ...[a.agent_id, a.team_id, a.skill_level, a.shift, L.of(a.active_tickets, a.capacity)].map(v => el("td", { textContent: v }))))))));
-}
-
-function drawSamples() {
-  $("new").setAttribute("aria-pressed", String(current === "new"));
-  $("samples").replaceChildren(...Object.keys(EXAMPLES).map(k => { const b = el("button", { type: "button", textContent: t()[k], onclick: () => loadExample(k) }); b.setAttribute("aria-pressed", String(k === current)); return b; }));
-}
-function drawAll() {
-  document.documentElement.lang = lang; document.title = t().title;
-  document.querySelectorAll("[data-t]").forEach(n => { n.textContent = t()[n.dataset.t]; });
-  $("lang").textContent = t().other; $("service").textContent = health === null ? t().loading : health ? t().ready : t().degraded;
-  $("error").textContent = ""; form.elements.category.placeholder = t().eg; fillSelects(); setStageFields(); drawSamples(); draw();
-}
-$("lang").onclick = () => { lang = lang === "ru" ? "en" : "ru"; try { localStorage.setItem("sla-lang", lang); } catch {} drawAll(); };
-form.onsubmit = e => { e.preventDefault(); check(); };
-$("new").onclick = newIncident;
-form.oninput = e => {
-  const f = form.elements, name = e.target.name;
-  if (name === "priority") setLevels();
-  if (name === "assignment_group") autoTeam = false;
-  if (name === "assigned_to" && (autoTeam || !f.assignment_group.value)) { f.assignment_group.value = teams[f.assigned_to.value] ?? ""; autoTeam = true; }
-  setStageFields(); if (last && !stale) { stale = true; draw(); }
-};
-
-$("categories").replaceChildren(...CATEGORIES.map(n => el("option", { value: `Category ${n}` })));
-drawAll(); newIncident();
-fetch("/agents").then(r => r.json()).then(a => { teams = Object.fromEntries(a.map(x => [x.agent_id, x.team_id])); }).catch(() => {});
-fetch("/health").then(r => r.json()).then(h => { health = h.status === "ok"; }).catch(() => { health = false; }).finally(() => { $("service").textContent = health ? t().ready : t().degraded; });
-</script>
+  <!-- 4. Model: what the service does with a forecast and how well it was tested -->
+  <div id="view-model" hidden>
+    <h1 data-t="m.title"></h1>
+    <p class="intro" id="model-intro"></p>
+    <fieldset class="stage"><legend data-t="m.stage"></legend>
+      <label><input type="radio" name="model-stage" value="1" checked> <span data-t="m.stage1"></span></label>
+      <label><input type="radio" name="model-stage" value="2"> <span data-t="m.stage2"></span></label>
+    </fieldset>
+    <div id="model-body"></div>
+  </div>
+</main>
 </body>
 </html>

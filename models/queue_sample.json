@@ -1,0 +1,1154 @@
+{
+ "day": "2016-05-20",
+ "tickets": [
+  {
+   "ticket": {
+    "number": "INC0031452",
+    "stage": 1,
+    "opened_at": "2016-05-20T08:11:00",
+    "event_at": "2016-05-20T08:14:00",
+    "assigned_at": "2016-05-20T08:14:00",
+    "category": "Category 9",
+    "subcategory": "Subcategory 164",
+    "u_symptom": "Symptom 491",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4928",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 3",
+    "assigned_to": "Agent 18",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 100.7
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0030352",
+    "stage": 2,
+    "opened_at": "2016-05-17T13:12:00",
+    "event_at": "2016-05-20T08:30:00",
+    "assigned_at": "2016-05-17T13:16:00",
+    "category": "Category 57",
+    "subcategory": "Subcategory 170",
+    "u_symptom": "Symptom 491",
+    "location": "Location 161",
+    "contact_type": "Phone",
+    "caller_id": "Caller 5282",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 20",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 5,
+    "reopen_count": 0,
+    "sys_mod_count": 6
+   },
+   "actual": {
+    "breach": false,
+    "hours": 67.6
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031481",
+    "stage": 2,
+    "opened_at": "2016-05-20T08:41:00",
+    "event_at": "2016-05-20T08:41:00",
+    "assigned_at": "2016-05-20T08:41:00",
+    "category": "Category 35",
+    "subcategory": "Subcategory 28",
+    "u_symptom": "Symptom 506",
+    "location": "Location 16",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3440",
+    "opened_by": "Opened by  55",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 10",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031425",
+    "stage": 2,
+    "opened_at": "2016-05-20T04:44:00",
+    "event_at": "2016-05-20T08:42:00",
+    "assigned_at": "2016-05-20T04:51:00",
+    "category": "Category 37",
+    "subcategory": "Subcategory 174",
+    "u_symptom": "Symptom 491",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 5457",
+    "opened_by": "Opened by  463",
+    "assignment_group": "Team 24",
+    "assigned_to": "Agent 41",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Awaiting User Info",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": true,
+    "hours": 609.5
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031170",
+    "stage": 2,
+    "opened_at": "2016-05-19T10:32:00",
+    "event_at": "2016-05-20T08:51:00",
+    "assigned_at": "2016-05-19T10:52:00",
+    "category": "Category 40",
+    "subcategory": "Subcategory 215",
+    "u_symptom": "Symptom 296",
+    "location": "Location 161",
+    "contact_type": "Phone",
+    "caller_id": "Caller 2531",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 5",
+    "assigned_to": "Agent 59",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Awaiting User Info",
+    "reassignment_count": 1,
+    "reopen_count": 0,
+    "sys_mod_count": 6
+   },
+   "actual": {
+    "breach": false,
+    "hours": 23.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031473",
+    "stage": 2,
+    "opened_at": "2016-05-20T08:31:00",
+    "event_at": "2016-05-20T08:58:00",
+    "assigned_at": "2016-05-20T08:58:00",
+    "category": "Category 34",
+    "subcategory": "Subcategory 134",
+    "u_symptom": "Symptom 102",
+    "location": "Location 143",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4500",
+    "opened_by": "Opened by  301",
+    "assignment_group": "Team 10",
+    "assigned_to": "Agent 21",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": false,
+    "hours": 5.8
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031498",
+    "stage": 2,
+    "opened_at": "2016-05-20T08:59:00",
+    "event_at": "2016-05-20T08:59:00",
+    "assigned_at": "2016-05-20T08:59:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "u_symptom": "Symptom 534",
+    "location": "Location 143",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4500",
+    "opened_by": "Opened by  301",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 11",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031521",
+    "stage": 2,
+    "opened_at": "2016-05-20T09:25:00",
+    "event_at": "2016-05-20T09:29:00",
+    "assigned_at": "2016-05-20T09:29:00",
+    "category": "Category 53",
+    "subcategory": "Subcategory 174",
+    "location": "Location 143",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3336",
+    "opened_by": "Opened by  62",
+    "assignment_group": "Team 24",
+    "assigned_to": "Agent 21",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 4.8
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031296",
+    "stage": 2,
+    "opened_at": "2016-05-19T13:55:00",
+    "event_at": "2016-05-20T09:45:00",
+    "assigned_at": "2016-05-19T14:11:00",
+    "category": "Category 37",
+    "subcategory": "Subcategory 123",
+    "u_symptom": "Symptom 127",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3119",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 3",
+    "assigned_to": "Agent 18",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": false,
+    "hours": 21.9
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031543",
+    "stage": 2,
+    "opened_at": "2016-05-20T09:49:00",
+    "event_at": "2016-05-20T09:52:00",
+    "assigned_at": "2016-05-20T09:52:00",
+    "category": "Category 51",
+    "subcategory": "Subcategory 182",
+    "u_symptom": "Symptom 491",
+    "location": "Location 161",
+    "contact_type": "Phone",
+    "caller_id": "Caller 1776",
+    "opened_by": "Opened by  44",
+    "assignment_group": "Team 9",
+    "assigned_to": "Agent 16",
+    "priority": "2 - High",
+    "impact": "1 - High",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": true,
+    "hours": 0.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031549",
+    "stage": 2,
+    "opened_at": "2016-05-20T09:53:00",
+    "event_at": "2016-05-20T09:53:00",
+    "assigned_at": "2016-05-20T09:53:00",
+    "category": "Category 26",
+    "subcategory": "Subcategory 175",
+    "u_symptom": "Symptom 491",
+    "location": "Location 83",
+    "contact_type": "Phone",
+    "caller_id": "Caller 103",
+    "opened_by": "Opened by  55",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 10",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0030911",
+    "stage": 2,
+    "opened_at": "2016-05-18T15:24:00",
+    "event_at": "2016-05-20T09:58:00",
+    "assigned_at": "2016-05-18T15:29:00",
+    "category": "Category 9",
+    "subcategory": "Subcategory 164",
+    "u_symptom": "Symptom 471",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4748",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 3",
+    "assigned_to": "Agent 18",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": true,
+    "hours": 113.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031568",
+    "stage": 2,
+    "opened_at": "2016-05-20T10:22:00",
+    "event_at": "2016-05-20T10:32:00",
+    "assigned_at": "2016-05-20T10:22:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 42",
+    "opened_by": "Opened by  62",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 3",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.2
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031578",
+    "stage": 2,
+    "opened_at": "2016-05-20T10:37:00",
+    "event_at": "2016-05-20T10:37:00",
+    "assigned_at": "2016-05-20T10:37:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "u_symptom": "Symptom 534",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 456",
+    "opened_by": "Opened by  55",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 10",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.2
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031574",
+    "stage": 2,
+    "opened_at": "2016-05-20T10:30:00",
+    "event_at": "2016-05-20T10:41:00",
+    "assigned_at": "2016-05-20T10:41:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "u_symptom": "Symptom 491",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3035",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 4",
+    "assigned_to": "Agent 25",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 1,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.4
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031595",
+    "stage": 1,
+    "opened_at": "2016-05-20T10:57:00",
+    "event_at": "2016-05-20T11:01:00",
+    "assigned_at": "2016-05-20T11:01:00",
+    "category": "Category 46",
+    "subcategory": "Subcategory 251",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3047",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 22",
+    "assigned_to": "Agent 52",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": true,
+    "hours": 1156.0
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031600",
+    "stage": 2,
+    "opened_at": "2016-05-20T11:04:00",
+    "event_at": "2016-05-20T11:04:00",
+    "assigned_at": "2016-05-20T11:04:00",
+    "category": "Category 26",
+    "subcategory": "Subcategory 175",
+    "u_symptom": "Symptom 491",
+    "location": "Location 46",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4536",
+    "opened_by": "Opened by  55",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 10",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.2
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031654",
+    "stage": 2,
+    "opened_at": "2016-05-20T12:41:00",
+    "event_at": "2016-05-20T12:41:00",
+    "assigned_at": "2016-05-20T12:41:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "u_symptom": "Symptom 534",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 5434",
+    "opened_by": "Opened by  301",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 11",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.3
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031658",
+    "stage": 2,
+    "opened_at": "2016-05-20T13:02:00",
+    "event_at": "2016-05-20T13:02:00",
+    "assigned_at": "2016-05-20T13:02:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "u_symptom": "Symptom 534",
+    "location": "Location 108",
+    "contact_type": "Phone",
+    "caller_id": "Caller 5014",
+    "opened_by": "Opened by  55",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 10",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031651",
+    "stage": 2,
+    "opened_at": "2016-05-20T12:31:00",
+    "event_at": "2016-05-20T13:03:00",
+    "assigned_at": "2016-05-20T13:03:00",
+    "category": "Category 9",
+    "subcategory": "Subcategory 164",
+    "u_symptom": "Symptom 571",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4657",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 3",
+    "assigned_to": "Agent 7",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": true,
+    "hours": 239.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031599",
+    "stage": 2,
+    "opened_at": "2016-05-20T11:02:00",
+    "event_at": "2016-05-20T13:21:00",
+    "assigned_at": "2016-05-20T11:09:00",
+    "category": "Category 46",
+    "subcategory": "Subcategory 150",
+    "location": "Location 143",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4509",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 17",
+    "assigned_to": "Agent 50",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": false,
+    "hours": 72.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031662",
+    "stage": 1,
+    "opened_at": "2016-05-20T13:14:00",
+    "event_at": "2016-05-20T13:22:00",
+    "assigned_at": "2016-05-20T13:22:00",
+    "category": "Category 20",
+    "subcategory": "Subcategory 125",
+    "u_symptom": "Symptom 491",
+    "location": "Location 143",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4575",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 26",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 96.7
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031676",
+    "stage": 2,
+    "opened_at": "2016-05-20T14:03:00",
+    "event_at": "2016-05-20T14:03:00",
+    "assigned_at": "2016-05-20T14:03:00",
+    "category": "Category 28",
+    "subcategory": "Subcategory 174",
+    "location": "Location 97",
+    "contact_type": "Phone",
+    "caller_id": "Caller 2995",
+    "opened_by": "Opened by  55",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 10",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.5
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0030663",
+    "stage": 2,
+    "opened_at": "2016-05-18T09:06:00",
+    "event_at": "2016-05-20T14:07:00",
+    "assigned_at": "2016-05-18T09:19:00",
+    "category": "Category 9",
+    "subcategory": "Subcategory 174",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 1658",
+    "opened_by": "Opened by  62",
+    "assignment_group": "Team 3",
+    "assigned_to": "Agent 20",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 2
+   },
+   "actual": {
+    "breach": true,
+    "hours": 151.5
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031682",
+    "stage": 2,
+    "opened_at": "2016-05-20T14:17:00",
+    "event_at": "2016-05-20T14:17:00",
+    "assigned_at": "2016-05-20T14:17:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "u_symptom": "Symptom 534",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 829",
+    "opened_by": "Opened by  301",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 11",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031692",
+    "stage": 2,
+    "opened_at": "2016-05-20T14:42:00",
+    "event_at": "2016-05-20T14:42:00",
+    "assigned_at": "2016-05-20T14:42:00",
+    "category": "Category 26",
+    "subcategory": "Subcategory 174",
+    "u_symptom": "Symptom 491",
+    "location": "Location 161",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4918",
+    "opened_by": "Opened by  131",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 6",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.2
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0030244",
+    "stage": 2,
+    "opened_at": "2016-05-17T10:44:00",
+    "event_at": "2016-05-20T15:17:00",
+    "assigned_at": "2016-05-18T11:50:00",
+    "category": "Category 61",
+    "subcategory": "Subcategory 36",
+    "u_symptom": "Symptom 491",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 2915",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 8",
+    "assigned_to": "Agent 12",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 1,
+    "reopen_count": 0,
+    "sys_mod_count": 4
+   },
+   "actual": {
+    "breach": true,
+    "hours": 142.2
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031709",
+    "stage": 2,
+    "opened_at": "2016-05-20T15:17:00",
+    "event_at": "2016-05-20T15:19:00",
+    "assigned_at": "2016-05-20T15:19:00",
+    "category": "Category 37",
+    "subcategory": "Subcategory 285",
+    "u_symptom": "Symptom 587",
+    "location": "Location 111",
+    "contact_type": "Phone",
+    "caller_id": "Caller 1717",
+    "opened_by": "Opened by  157",
+    "assignment_group": "Team 24",
+    "assigned_to": "Agent 41",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.0
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031720",
+    "stage": 2,
+    "opened_at": "2016-05-20T15:24:00",
+    "event_at": "2016-05-20T15:24:00",
+    "assigned_at": "2016-05-20T15:24:00",
+    "category": "Category 26",
+    "subcategory": "Subcategory 174",
+    "location": "Location 247",
+    "contact_type": "Phone",
+    "caller_id": "Caller 2044",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 1",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.5
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031329",
+    "stage": 2,
+    "opened_at": "2016-05-19T15:12:00",
+    "event_at": "2016-05-20T15:40:00",
+    "assigned_at": "2016-05-19T15:21:00",
+    "category": "Category 46",
+    "subcategory": "Subcategory 94",
+    "u_symptom": "Symptom 370",
+    "location": "Location 108",
+    "contact_type": "Phone",
+    "caller_id": "Caller 5234",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 24",
+    "assigned_to": "Agent 57",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Awaiting Problem",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 2
+   },
+   "actual": {
+    "breach": true,
+    "hours": 481.6
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031128",
+    "stage": 2,
+    "opened_at": "2016-05-19T09:33:00",
+    "event_at": "2016-05-20T16:11:00",
+    "assigned_at": "2016-05-19T09:40:00",
+    "category": "Category 32",
+    "subcategory": "Subcategory 174",
+    "u_symptom": "Symptom 491",
+    "location": "Location 51",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3779",
+    "opened_by": "Opened by  364",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 4",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Awaiting User Info",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 2
+   },
+   "actual": {
+    "breach": true,
+    "hours": 148.4
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031735",
+    "stage": 2,
+    "opened_at": "2016-05-20T16:03:00",
+    "event_at": "2016-05-20T16:20:00",
+    "assigned_at": "2016-05-20T16:07:00",
+    "category": "Category 37",
+    "subcategory": "Subcategory 135",
+    "u_symptom": "Symptom 87",
+    "location": "Location 204",
+    "contact_type": "Phone",
+    "caller_id": "Caller 1329",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 24",
+    "assigned_to": "Agent 41",
+    "priority": "2 - High",
+    "impact": "2 - Medium",
+    "urgency": "1 - High",
+    "incident_state": "New",
+    "reassignment_count": 1,
+    "reopen_count": 0,
+    "sys_mod_count": 1
+   },
+   "actual": {
+    "breach": true,
+    "hours": 0.4
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031745",
+    "stage": 2,
+    "opened_at": "2016-05-20T16:27:00",
+    "event_at": "2016-05-20T16:27:00",
+    "assigned_at": "2016-05-20T16:27:00",
+    "category": "Category 26",
+    "subcategory": "Subcategory 175",
+    "u_symptom": "Symptom 491",
+    "location": "Location 93",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3170",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 1",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.2
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0029723",
+    "stage": 2,
+    "opened_at": "2016-05-16T09:52:00",
+    "event_at": "2016-05-20T16:45:00",
+    "assigned_at": "2016-05-19T11:50:00",
+    "category": "Category 22",
+    "subcategory": "Subcategory 277",
+    "u_symptom": "Symptom 491",
+    "location": "Location 34",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4065",
+    "opened_by": "Opened by  55",
+    "assignment_group": "Team 24",
+    "assigned_to": "Agent 58",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 4
+   },
+   "actual": {
+    "breach": true,
+    "hours": 102.9
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0030964",
+    "stage": 2,
+    "opened_at": "2016-05-18T17:01:00",
+    "event_at": "2016-05-20T16:45:00",
+    "assigned_at": "2016-05-18T17:04:00",
+    "category": "Category 34",
+    "subcategory": "Subcategory 174",
+    "u_symptom": "Symptom 491",
+    "location": "Location 108",
+    "contact_type": "Phone",
+    "caller_id": "Caller 4160",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 14",
+    "assigned_to": "Agent 32",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 2
+   },
+   "actual": {
+    "breach": false,
+    "hours": 47.8
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031614",
+    "stage": 2,
+    "opened_at": "2016-05-20T11:17:00",
+    "event_at": "2016-05-20T16:56:00",
+    "assigned_at": "2016-05-20T11:17:00",
+    "category": "Category 9",
+    "subcategory": "Subcategory 174",
+    "location": "Location 108",
+    "contact_type": "Phone",
+    "caller_id": "Caller 2165",
+    "opened_by": "Opened by  108",
+    "assignment_group": "Team 14",
+    "assigned_to": "Agent 49",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 7
+   },
+   "actual": {
+    "breach": false,
+    "hours": 5.7
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031759",
+    "stage": 1,
+    "opened_at": "2016-05-20T16:50:00",
+    "event_at": "2016-05-20T16:56:00",
+    "assigned_at": "2016-05-20T16:56:00",
+    "category": "Category 24",
+    "subcategory": "Subcategory 174",
+    "u_symptom": "Symptom 491",
+    "location": "Location 135",
+    "contact_type": "Phone",
+    "caller_id": "Caller 1337",
+    "opened_by": "Opened by  17",
+    "assignment_group": "Team 5",
+    "assigned_to": "Agent 59",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 87.5
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031771",
+    "stage": 2,
+    "opened_at": "2016-05-20T17:26:00",
+    "event_at": "2016-05-20T17:26:00",
+    "assigned_at": "2016-05-20T17:26:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "location": "Location 46",
+    "contact_type": "Phone",
+    "caller_id": "Caller 3718",
+    "opened_by": "Opened by  62",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 3",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.2
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031774",
+    "stage": 2,
+    "opened_at": "2016-05-20T17:32:00",
+    "event_at": "2016-05-20T17:32:00",
+    "assigned_at": "2016-05-20T17:32:00",
+    "category": "Category 42",
+    "subcategory": "Subcategory 223",
+    "location": "Location 161",
+    "contact_type": "Phone",
+    "caller_id": "Caller 551",
+    "opened_by": "Opened by  62",
+    "assignment_group": "Team 1",
+    "assigned_to": "Agent 3",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "Active",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": false,
+    "hours": 0.1
+   }
+  },
+  {
+   "ticket": {
+    "number": "INC0031773",
+    "stage": 1,
+    "opened_at": "2016-05-20T17:32:00",
+    "event_at": "2016-05-20T17:36:00",
+    "assigned_at": "2016-05-20T17:36:00",
+    "category": "Category 44",
+    "subcategory": "Subcategory 174",
+    "u_symptom": "Symptom 491",
+    "location": "Location 36",
+    "contact_type": "Phone",
+    "caller_id": "Caller 1426",
+    "opened_by": "Opened by  24",
+    "assignment_group": "Team 24",
+    "assigned_to": "Agent 55",
+    "priority": "3 - Moderate",
+    "impact": "2 - Medium",
+    "urgency": "2 - Medium",
+    "incident_state": "New",
+    "reassignment_count": 0,
+    "reopen_count": 0,
+    "sys_mod_count": 0
+   },
+   "actual": {
+    "breach": true,
+    "hours": 471.9
+   }
+  }
+ ]
+}

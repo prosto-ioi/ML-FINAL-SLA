@@ -1,6 +1,8 @@
 # tables rebuilt by the pipeline
 data/processed/*
 !data/processed/.gitkeep
+# incidents entered on the web page
+data/app/
 
 __pycache__/
 *.egg-info/

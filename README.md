@@ -10,7 +10,7 @@ add a supporting agent, hand over to the next shift or escalate.
 
 [Report (PDF)](docs/report.pdf) · [Presentation](docs/presentation.pdf)
 
-![Web page of the service](docs/page.png)
+![A new incident: free agents on the left, the two answers on the right](docs/page_check.png)
 
 ## Results on the test period (last 20% of incidents, opened after 11 May 2016)
 
@@ -42,16 +42,20 @@ src/sla/
   explain.py       SHAP: global importance, stability, top-3 factors per ticket
   skills.py        skill rate = (b + m*p_c)/(n + m) -> level 1..5
   workforce.py     SQLite workforce database (teams, agents, skills, shifts, status, load)
+  incidents.py     incidents added on the web page (SQLite, data/app/, not in git)
   decision.py      candidates -> what-if -> ranking -> action; offline replay
-  pipeline.py      prepare | train | workforce | replay | figures | all
+  pipeline.py      prepare | train | workforce | replay | queue | lists | figures | all
   plots.py         report figures
-  api/             FastAPI service (main.py, schemas.py) and its web page (static/index.html)
+  api/             FastAPI service (main.py, schemas.py) and its web interface:
+                   static/index.html, style.css, js/ (one module per view, no build step)
 notebooks/         01_eda -> 02_data_pipeline -> 03_models -> 04_decision_layer -> 05_service_demo
-tests/             27 tests on a small synthetic log (scripts/make_synthetic_log.py)
+tests/             35 tests on a small synthetic log (scripts/make_synthetic_log.py)
 reports/           metrics/*.json and figures/*.png produced by the pipeline
-models/            trained models and the workforce database (rebuilt by the pipeline)
+models/            trained models, the workforce database, the demo queue and the lists of the form
+                   (rebuilt by the pipeline)
 docs/              report and presentation
 Dockerfile         serving image
+run_service.sh     one-command start on macOS and Linux (setup.bat + run_service.bat on Windows)
 ```
 
 ## Reproduce
@@ -64,9 +68,13 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 # or with Anaconda:  conda create -n sla python=3.12 -y && conda activate sla
 pip install -r requirements.txt && pip install -e .
 
-python -m sla.pipeline all        # ~2 min on 2 CPU cores: data -> models -> workforce DB -> replay -> figures
-pytest                            # 27 tests, synthetic data, ~30 s
+python -m sla.pipeline all        # ~2 min on 2 CPU cores: data -> models -> workforce DB -> replay -> queue -> lists -> figures
+pytest                            # 35 tests, synthetic data, ~30 s
 ```
+
+On macOS and Linux `./run_service.sh` installs everything on the first run and opens the page (`PORT=8010 ./run_service.sh` for
+another port). On macOS LightGBM needs OpenMP; the script takes the copy that ships with scikit-learn, outside the script run
+`brew install libomp`.
 
 On Windows with Anaconda: run `setup.bat` once, then `run_service.bat` (or the same tasks in VS Code: *Terminal > Run Task*).
 
@@ -78,15 +86,52 @@ The notebooks run the same pipeline step by step and must be run in order
 ```bash
 uvicorn sla.api.main:app --port 8000          # page: http://localhost:8000, API docs: /docs
 # or in Docker:
-docker build -t sla-service . && docker run -p 8000:8000 sla-service
+docker build -t sla-service . && docker run -p 8000:8000 -v sla-incidents:/app/data/app sla-service
 ```
 
-`GET /` is a simple page for the dispatcher (Russian and English). Enter a new incident (category, priority, agent, time)
-and it answers two questions: is the deadline at risk, and should the incident be redirected and to whom. The time
-interval and the reasons are below. Four real test tickets are one click away.
+The volume keeps the incidents added on the page when the container is replaced.
+
+`GET /` is the web interface in Russian and English. It opens on the check of a new incident: enter category, priority, agent and
+time, and it answers two questions: is the deadline at risk, and should the incident be redirected and to whom. The time interval
+and the reasons are below. The interval counts from the opening, so the hours that have already passed are cut off it.
+
+The log is anonymised, so categories, symptoms or places are numbers without names. Each of these fields shows an example and opens
+a list of values from the training period, the most frequent first. A category narrows the subcategories, a subcategory the symptoms;
+a caller fills in their usual place (for a caller 96% of incidents come from one place). Other values can be typed too; for a category the models have never seen the page warns that the forecast
+is very rough.
+
+Fields that depend on each other cannot contradict: the team is one of the chosen agent's own teams (50 of 60 agents have one),
+priority follows from impact and urgency as in the log, a new category or subcategory clears the values that never occur with it. Dates in
+the future, an assignment before the opening and incidents older than 30 days are refused (99.9% of the log got an agent sooner).
+
+The panel on the left shows all 60 agents: shift, working days, current load, skill in the chosen category, and whether they are at
+work at that moment. Only free agents can be chosen; the service checks this as well.
+
+A checked incident is added to the current ones and stays there after a restart. Its risk is recalculated as time passes. It can be
+given to another agent, get a second agent, change state, be resolved and reopened; every step is kept in its history and changes
+the load of the agents. The forecast made at the assignment (stage 1) stays in force for an hour or until the state or the agent
+changes; then the stage 2 model takes over.
 
 The short form is enough for a useful answer: on the test period stage 1 keeps ROC-AUC 0.843 with only category, priority,
 agent, team and times (0.853 with all fields). Without an agent it drops to 0.68, so the page calls that estimate rough.
+
+| View | For whom | What it answers |
+|---|---|---|
+| Incidents | dispatcher | the two questions above for a new incident and for the current ones, with the agents who are free |
+| Queue | dispatcher | the same for 40 incidents of one day, the riskiest first; a suggestion is confirmed or undone with one button |
+| Agents | team lead | who is on shift, how busy they are, how good they are in a category |
+| About the model | manager | what the service does at each risk level, test results, limitations |
+
+The queue holds 40 random test incidents of 20 May 2016, a day with a typical breach rate (27%, as in the whole test period), each
+at the moment of its last snapshot. "Show how it ended" reveals the outcome from the log, which the models never see. Confirming
+a suggestion changes the load of the agents in the service and sends nothing to a ticketing system. The load lives in a copy of
+the workforce database, so a restart brings back the original state plus the open incidents added on the page.
+
+![Current incidents, the riskiest first](docs/page_current.png)
+
+![The queue: incidents by risk and the decision for the selected one](docs/page_queue.png)
+
+![What the service does with a forecast and how well it was tested](docs/page_model.png)
 
 | Endpoint | Input | Output |
 |---|---|---|
@@ -96,6 +141,9 @@ agent, team and times (0.853 with all fields). Without an agent it drops to 0.68
 | `GET /agents` | team, category, time (optional) | agents with team, skill level, shift, status, active tickets |
 | `POST /agents/{id}/load` | `assigned` or `released` | updated load and status |
 | `GET /model-info` | – | training date, features, test metrics of each stage |
+
+The web interface also uses `GET /queue`, `GET /results`, `GET /form-lists` and `/incidents` (list, add, assign, change state); they serve only the page
+and are not part of the API docs.
 
 `/recommend` answers in ~50 ms (median, notebook 05). Unknown categories, agents or teams are accepted:
 the models treat them as unseen values and the decision layer escalates when nobody qualifies.

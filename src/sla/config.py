@@ -156,3 +156,23 @@ AGENT_CAPACITY = 8  # synthetic: max active tickets per agent
 BREAK_PROBABILITY = 0.08  # synthetic: share of time on a break
 MEAN_ACTIVE_TICKETS = 4.0  # synthetic: average load
 MIN_GAIN = 0.02  # a change must lower the predicted risk by at least 2 points
+
+# --------------------------------------------------------------------------
+# Demo queue of the web page
+# --------------------------------------------------------------------------
+# Real test tickets of one working day, drawn at random. The day is a typical
+# one: 27% of its tickets missed the SLA, the same as in the whole test period.
+QUEUE_FILE = MODELS_DIR / "queue_sample.json"
+QUEUE_DAY = "2016-05-20"
+QUEUE_HOURS = (8, 18)
+QUEUE_SIZE = 40
+
+# Values offered in the form of the web page, from the training period
+FORM_LISTS_FILE = MODELS_DIR / "form_lists.json"
+FORM_CALLERS = 100  # the log has thousands of callers: only the most frequent are listed
+
+# --------------------------------------------------------------------------
+# Incidents entered on the web page
+# --------------------------------------------------------------------------
+INCIDENTS_DB = Path(os.environ.get("SLA_INCIDENTS_DB", ROOT / "data" / "app" / "incidents.sqlite"))
+FIRST_FORECAST_HOURS = 1  # how long the forecast made at the assignment stays in force
