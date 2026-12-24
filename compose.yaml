@@ -1,0 +1,46 @@
+# The whole system on one machine:  docker compose up --build -d
+#   http://localhost:8000   the service and its web page
+#   http://localhost:5001   MLflow: every retraining, its metrics and the version in use
+services:
+  service:
+    build: {context: ., target: service}
+    image: sla-service
+    ports: ["8000:8000"]
+    volumes: &data
+      - incidents:/app/data/app         # incidents added on the page: the new training data
+      - models:/app/models              # shared, so a new version needs no new image
+      - metrics:/app/reports/metrics
+    restart: unless-stopped
+
+  mlflow:
+    build: {context: ., target: retrain}
+    image: sla-retrain
+    command: >
+      mlflow server --workers 1 --host 0.0.0.0 --port 5000 --allowed-hosts mlflow:5000,localhost:5001,localhost:5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts
+    environment: {MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"}   # background jobs we do not use take 1.5 GB
+    ports: ["127.0.0.1:5001:5000"]      # no login in MLflow: open to this machine only; 5000 is taken on macOS
+    volumes: [mlflow:/mlflow]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  retrain:
+    image: sla-retrain
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      SLA_SERVICE_URL: http://service:8000
+    volumes: *data
+    depends_on:
+      mlflow: {condition: service_healthy}
+      service: {condition: service_healthy}
+    restart: unless-stopped
+
+volumes:
+  incidents:
+  models:
+  metrics:
+  mlflow:

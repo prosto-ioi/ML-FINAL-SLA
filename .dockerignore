@@ -1,7 +1,9 @@
-data/
+data/app/
+data/processed/
 notebooks/
 reports/figures/
 tests/
 docs/
 **/__pycache__
 .git
+.venv

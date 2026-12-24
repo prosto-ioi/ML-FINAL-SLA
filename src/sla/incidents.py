@@ -1,8 +1,8 @@
 """Incidents entered on the web page (SQLite, one JSON document per incident).
 
 The file lives outside models/, so it survives restarts and retraining. The
-models never read it: a saved incident is turned into the same request as any
-other and scored by the same code.
+service scores a saved incident like any other request. ``to_events`` turns the
+closed ones into rows of the event log: the new data for retrain.py.
 """
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
+
+import pandas as pd
 
 from . import config
 
@@ -63,9 +65,15 @@ def new_incident(number: str, ticket: dict, at: datetime, advised: bool = False)
     ticket.update(number=number, incident_state="New")
     if ticket.get("assigned_to"):
         ticket["assigned_at"] = iso(at)
-    return {"number": number, "ticket": ticket, "helpers": [], "resolved_at": None,
+    return {"number": number, "ticket": ticket, "helpers": [], "resolved_at": None, "made_sla": None,
             "advised_at": iso(at) if advised else None,
-            "log": [{"at": iso(at), "event": "added", "agent": ticket.get("assigned_to")}]}
+            "log": [{"at": iso(at), "event": "added", "agent": ticket.get("assigned_to")}],
+            "history": [{**ticket, "at": iso(at)}]}
+
+
+def _remember(doc: dict, at: datetime) -> None:
+    """The fields of the ticket after every change, like one row of the event log."""
+    doc.setdefault("history", []).append({**doc["ticket"], "at": iso(at)})
 
 
 def agents_of(doc: dict) -> list[str]:
@@ -92,22 +100,26 @@ def assign(doc: dict, agent: str, team: str, at: datetime, advised: bool = False
     doc["helpers"] = [h for h in doc["helpers"] if h != agent]
     doc["advised_at"] = iso(at) if advised else None
     doc["log"].append({"at": iso(at), "event": event, "agent": agent})
+    _remember(doc, at)
 
 
 def join(doc: dict, agent: str, at: datetime) -> None:
     doc["helpers"].append(agent)
     doc["ticket"]["sys_mod_count"] = doc["ticket"].get("sys_mod_count", 0) + 1
     doc["log"].append({"at": iso(at), "event": "joined", "agent": agent})
+    _remember(doc, at)
 
 
-def set_state(doc: dict, state: str, at: datetime) -> None:
+def set_state(doc: dict, state: str, at: datetime, made_sla: bool | None = None) -> None:
     t = doc["ticket"]
     if doc["resolved_at"]:
         t["reopen_count"] = t.get("reopen_count", 0) + 1
     doc["resolved_at"] = iso(at) if state == "Resolved" else None
+    doc["made_sla"] = made_sla if state == "Resolved" else None
     doc["advised_at"] = None
     t.update(incident_state=state, sys_mod_count=t.get("sys_mod_count", 0) + 1)
-    doc["log"].append({"at": iso(at), "event": "state", "state": state})
+    doc["log"].append({"at": iso(at), "event": "state", "state": state, "made_sla": doc["made_sla"]})
+    _remember(doc, at)
 
 
 def is_settled(doc: dict, at: datetime) -> bool:
@@ -134,3 +146,31 @@ def request_of(doc: dict, at: datetime) -> dict:
     untouched = t["incident_state"] == "New" and not t.get("reassignment_count")
     fresh = at - datetime.fromisoformat(t["assigned_at"]) < timedelta(hours=config.FIRST_FORECAST_HOURS)
     return first if untouched and fresh else {**t, "stage": 2, "event_at": iso(at)}
+
+
+# ---------------------------------------------------------------------------
+# New data for the models
+# ---------------------------------------------------------------------------
+def to_events(docs: list[dict], opened_before: datetime) -> pd.DataFrame:
+    """Closed incidents as rows of the cleaned event log (see data.clean_log).
+
+    Only incidents opened before ``opened_before``: among the recent ones only the quick
+    ones are closed, and a model trained on them would promise too much.
+    """
+    rows = []
+    for doc in docs:
+        # an incident saved by an older version has no complete history: one row per line of its log
+        whole = len(doc.get("history", [])) == len(doc["log"])
+        if doc["resolved_at"] and doc.get("made_sla") is not None and whole:
+            for i, row in enumerate(doc["history"]):
+                rows.append({**row, "sys_updated_at": row["at"], "event_idx": i,
+                             "resolved_at": doc["resolved_at"], "made_sla": doc["made_sla"]})
+    if not rows:
+        return pd.DataFrame(columns=["number"])
+    df = pd.DataFrame(rows).drop(columns="at")
+    for col in ("opened_at", "sys_updated_at", "resolved_at"):
+        df[col] = pd.to_datetime(df[col], format="ISO8601")
+    for col in ("reassignment_count", "reopen_count", "sys_mod_count"):
+        df[col] = (df[col] if col in df else pd.Series(0, index=df.index)).fillna(0).astype(int)
+    df["made_sla"] = df["made_sla"].astype("boolean")
+    return df[df["opened_at"] < opened_before].reset_index(drop=True)

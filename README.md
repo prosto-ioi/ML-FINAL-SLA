@@ -8,6 +8,7 @@ For every incident of an IT service desk the service predicts **the probability 
 re-scores the ticket with each candidate (what-if) and suggests an action: reassign, move to another team,
 add a supporting agent, hand over to the next shift or escalate.
 
+[![CI](https://github.com/prosto-ioi/ML-FINAL-SLA/actions/workflows/ci.yml/badge.svg)](https://github.com/prosto-ioi/ML-FINAL-SLA/actions/workflows/ci.yml)
 [Report (PDF)](docs/report.pdf) · [Presentation](docs/presentation.pdf)
 
 ![A new incident: free agents on the left, the two answers on the right](docs/page_check.png)
@@ -45,16 +46,20 @@ src/sla/
   incidents.py     incidents added on the web page (SQLite, data/app/, not in git)
   decision.py      candidates -> what-if -> ranking -> action; offline replay
   pipeline.py      prepare | train | workforce | replay | queue | lists | figures | all
+  retrain.py       monthly retraining: closed incidents -> new models -> comparison -> MLflow -> service
   plots.py         report figures
   api/             FastAPI service (main.py, schemas.py) and its web interface:
                    static/index.html, style.css, js/ (one module per view, no build step)
 notebooks/         01_eda -> 02_data_pipeline -> 03_models -> 04_decision_layer -> 05_service_demo
-tests/             35 tests on a small synthetic log (scripts/make_synthetic_log.py)
+tests/             40 tests on a small synthetic log (scripts/make_synthetic_log.py)
+scripts/           make_synthetic_log.py, simulate_retraining.py (the monthly cycle on real data)
 reports/           metrics/*.json and figures/*.png produced by the pipeline
 models/            trained models, the workforce database, the demo queue and the lists of the form
                    (rebuilt by the pipeline)
 docs/              report and presentation
-Dockerfile         serving image
+Dockerfile         two images: the service (default) and retraining with MLflow
+compose.yaml       service + MLflow + monthly retraining on one machine
+.github/workflows/ CI: tests, then the real containers, on every push
 run_service.sh     one-command start on macOS and Linux (setup.bat + run_service.bat on Windows)
 ```
 
@@ -69,7 +74,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt && pip install -e .
 
 python -m sla.pipeline all        # ~2 min on 2 CPU cores: data -> models -> workforce DB -> replay -> queue -> lists -> figures
-pytest                            # 35 tests, synthetic data, ~30 s
+pytest                            # 40 tests, synthetic data, ~1 min (the retraining tests need requirements-mlops.txt)
 ```
 
 On macOS and Linux `./run_service.sh` installs everything on the first run and opens the page (`PORT=8010 ./run_service.sh` for
@@ -148,6 +153,44 @@ and are not part of the API docs.
 `/recommend` answers in ~50 ms (median, notebook 05). Unknown categories, agents or teams are accepted:
 the models treat them as unseen values and the decision layer escalates when nobody qualifies.
 
+## Monthly retraining
+
+```bash
+docker compose up --build -d      # service http://localhost:8000, MLflow http://localhost:5001, retraining once a month
+```
+
+1. **New data.** An incident is closed on the page with its outcome: resolved in time or late. The service keeps every step of it.
+   Once a month the closed incidents become rows of the event log. Only those opened more than 30 days ago are used: among younger
+   ones mostly the quick ones are closed, and the models would promise too much.
+2. **Training.** The same pipeline runs on the old and the new data together, in a temporary folder.
+3. **Comparison.** The new and the working models are scored on the same latest incidents, which neither has seen.
+   The new ones go to work only if they rank the risk better (ROC-AUC) and forecast the time at least as well (pinball loss).
+4. **Registry.** Every version is stored in MLflow with its metrics; the alias `production` marks the one in use. The service reads
+   the new files without a restart.
+
+```bash
+pip install -r requirements-mlops.txt            # without Docker
+python -m sla.retrain                            # one run now; --force even with fewer than 500 new incidents
+python -m sla.retrain --use 1                    # back to version 1
+python scripts/simulate_retraining.py            # proof on real data, ~4 min
+```
+
+The simulation trains the working models on the incidents opened before 15 April 2016 and feeds the later ones to the service
+as closed incidents. On the 3,582 latest incidents the retrained models are better (means of both stages,
+`reports/metrics/retraining.json`):
+
+| | Working models | Retrained |
+|---|---|---|
+| ROC-AUC | 0.857 | **0.880** |
+| Brier score (lower is better) | 0.132 | **0.120** |
+| Pinball loss of the time forecast (lower is better) | 0.346 | **0.306** |
+| Q10–Q90 coverage (target 80%) | 64% | **75%** |
+
+CI (GitHub Actions) runs the tests on Python 3.12 and 3.13 and starts the three containers on every push.
+
+To serve more users, move the incidents and the load of the agents from SQLite to PostgreSQL first: every copy of the service
+keeps the load in its own file, so two copies would disagree.
+
 ## Design decisions (one line each)
 
 * **Time split by incident** – a random row split would put events of one ticket on both sides.
@@ -158,6 +201,9 @@ the models treat them as unseen values and the decision layer escalates when nob
 * **High/Critical → two agents** – 98–99.5% of them miss the SLA whoever works on them; a business rule, not a prediction.
 * **Hand-over only if the remaining work fits into one next shift** – a shift is 9 h and the median ticket 22 h, so the plain rule would fire on almost every ticket.
 * **Raw log + our two maps** – this reproduces the teams and agents of our merged log exactly; the merged log also recounts reassignments (2,125 rows), which changes no test ROC-AUC, PR-AUC or pinball loss by more than 0.002.
+* **The tested model is the deployed model** – retraining does not refit on the last 20%, so its metrics describe what is in use.
+* **A person marks the outcome** – the log has the result (`made_sla`) but not the SLA limits, so it cannot be computed.
+* **Models in a shared volume, not in the image** – a new version needs no new image, and the service works while MLflow is down.
 * **Shifts, status and load are synthetic** – used only by the decision layer, never by model training.
 
 ## Limitations

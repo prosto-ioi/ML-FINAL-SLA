@@ -1,0 +1,3 @@
+# Monthly retraining (python -m sla.retrain) and the MLflow server.
+-r requirements-service.txt
+mlflow==3.19.0

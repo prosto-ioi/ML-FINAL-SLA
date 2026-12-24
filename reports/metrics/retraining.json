@@ -1,0 +1,17 @@
+{
+  "cut": "2016-04-15",
+  "past_incidents": 13302,
+  "new_incidents": 11070,
+  "outcome": "replaced",
+  "compared_on": 3582,
+  "metrics": {
+    "current_brier": 0.13188337651965024,
+    "current_coverage_q10_q90": 0.6443327749860414,
+    "current_pinball_mean": 0.34594231872048964,
+    "current_roc_auc": 0.8574504532415737,
+    "new_brier": 0.1202283869271742,
+    "new_coverage_q10_q90": 0.7502791736460078,
+    "new_pinball_mean": 0.3057983232572822,
+    "new_roc_auc": 0.8796408312154802
+  }
+}

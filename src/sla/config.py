@@ -176,3 +176,12 @@ FORM_CALLERS = 100  # the log has thousands of callers: only the most frequent a
 # --------------------------------------------------------------------------
 INCIDENTS_DB = Path(os.environ.get("SLA_INCIDENTS_DB", ROOT / "data" / "app" / "incidents.sqlite"))
 FIRST_FORECAST_HOURS = 1  # how long the forecast made at the assignment stays in force
+
+# --------------------------------------------------------------------------
+# Monthly retraining (retrain.py)
+# --------------------------------------------------------------------------
+# Closed incidents in the format of the cleaned log, added to it by the pipeline
+NEW_EVENTS = os.environ.get("SLA_NEW_EVENTS")
+SERVICE_URL = os.environ.get("SLA_SERVICE_URL", "http://localhost:8000")
+RETRAIN_LAG_DAYS = 30  # by then 90% of incidents are closed; younger ones would be mostly the quick ones
+RETRAIN_MIN_NEW = 500  # about 2% of the log: fewer cannot change the models

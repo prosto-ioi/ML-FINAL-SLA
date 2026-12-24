@@ -208,11 +208,14 @@ def test_saved_incident(client):
     saved = client.get("/incidents", params={"at": later}).json()["open"]
     assert [i["ticket"]["number"] for i in saved] == [number] and _loads(client) == busy
 
-    state = lambda s: client.post(f"/incidents/{number}/state", json={"state": s, "at": later})  # noqa: E731
-    assert state("Resolved").json()["resolved_at"] and _loads(client) == base
+    state = lambda s, ok=None: client.post(f"/incidents/{number}/state",  # noqa: E731
+                                           json={"state": s, "at": later, "made_sla": ok})
+    assert state("Resolved").status_code == 422  # the outcome is what the models learn from
+    done = state("Resolved", False).json()
+    assert done["resolved_at"] and done["made_sla"] is False and _loads(client) == base
     assert client.post(f"/incidents/{number}/assign", json={"agent_id": first, "at": later}).status_code == 409
     assert state("Active").json()["ticket"]["reopen_count"] == 1 and _loads(client) == busy
-    state("Resolved")
+    state("Resolved", True)
     lists = client.get("/incidents", params={"at": later}).json()
     assert not lists["open"] and [i["ticket"]["number"] for i in lists["resolved"]] == [number]
 
@@ -236,7 +239,7 @@ def test_team_and_time_of_a_saved_incident(client):
     body = {"stage": 1, "opened_at": at, "event_at": at, "category": "Category 1", "assigned_to": agent["agent_id"]}
     saved = client.post("/incidents", json={**body, "assignment_group": "Team of others"}).json()["ticket"]
     assert saved["assignment_group"] == agent["team_id"]
-    client.post(f"/incidents/{saved['number']}/state", json={"state": "Resolved", "at": at})
+    client.post(f"/incidents/{saved['number']}/state", json={"state": "Resolved", "at": at, "made_sla": True})
     future = client.post("/incidents", json={**body, "event_at": "2099-01-01T10:00:00"})
     assert future.status_code == 422 and "future" in future.text
 

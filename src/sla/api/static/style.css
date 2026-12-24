@@ -214,7 +214,7 @@ button.person:hover { background: #f1f5f7; }
 .incident-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: 18px; }
 .incident-head h2 { font-size: 1.45rem; }
 .facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; flex-basis: 100%; color: var(--muted); font-size: .95rem; }
-.incident-tools { display: flex; align-items: flex-end; gap: 10px; }
+.incident-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .incident-tools .field { margin: 0; } .incident-tools .ghost { min-height: 40px; padding: 4px 16px; }
 .choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 10px 10px 16px; margin-bottom: 14px; border-radius: var(--round); box-shadow: inset 0 0 0 2px var(--signal); font-weight: 600; }
 .choice .assign { margin: 0; }

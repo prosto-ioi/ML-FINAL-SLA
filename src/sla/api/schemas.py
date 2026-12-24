@@ -175,6 +175,13 @@ class StateIn(BaseModel):
     state: Literal["New", "Active", "Awaiting User Info", "Awaiting Vendor", "Awaiting Problem",
                    "Awaiting Evidence", "Resolved"]
     at: datetime
+    made_sla: bool | None = Field(None, description="was the deadline met; required for Resolved, the models learn from it")
+
+    @model_validator(mode="after")
+    def _outcome(self):
+        if (self.state == "Resolved") != (self.made_sla is not None):
+            raise ValueError("made_sla is required for Resolved and only for it")
+        return self
 
 
 class SavedIncident(BaseModel):
@@ -187,6 +194,7 @@ class SavedIncident(BaseModel):
     helpers: list[str]
     settled: bool  # the advice was followed less than an hour ago: no new transfer is suggested
     resolved_at: datetime | None
+    made_sla: bool | None
     log: list[dict]
 
 

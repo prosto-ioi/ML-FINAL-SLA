@@ -42,11 +42,9 @@ STATE: dict = {}
 CHANGES = threading.Lock()  # one change of a saved incident at a time
 
 
-def _working_copy(db: Path) -> Path:
+def _working_copy(db: Path, folder: str) -> Path:
     """The load changes while the service runs; the database built by the pipeline must not."""
-    folder = tempfile.TemporaryDirectory(prefix="sla_workforce_")
-    STATE["workforce_dir"] = folder
-    return Path(shutil.copy(db, folder.name))
+    return Path(shutil.copy(db, folder))
 
 
 def score(items: list[dict], breach: dict, quant: dict) -> list[dict]:
@@ -69,8 +67,11 @@ def clear_state() -> None:
 
 
 def load_state() -> None:
-    """Load models and the workforce database. Missing parts leave the service degraded."""
-    clear_state()
+    """Load models and the workforce database. Missing parts leave the service degraded.
+
+    The new state replaces the old one at the very end, so requests are answered during a reload.
+    """
+    previous, folder = STATE.get("workforce_dir"), tempfile.TemporaryDirectory(prefix="sla_workforce_")
     breach, quant, names = {}, {}, {}
     for stage in config.STAGES:
         d = config.MODELS_DIR / f"stage{stage}"
@@ -80,7 +81,7 @@ def load_state() -> None:
             names[str(stage)] = breach[stage].name
         except FileNotFoundError:
             names[str(stage)] = "missing"
-    wf = Workforce(_working_copy(config.WORKFORCE_DB)) if config.WORKFORCE_DB.exists() else None
+    wf = Workforce(_working_copy(config.WORKFORCE_DB, folder.name)) if config.WORKFORCE_DB.exists() else None
     ready = len(breach) == len(config.STAGES)
     queue = json.loads(config.QUEUE_FILE.read_text(encoding="utf-8")) if config.QUEUE_FILE.exists() else None
     info_path = config.MODELS_DIR / "model_info.json"
@@ -90,13 +91,15 @@ def load_state() -> None:
         for agent in (a for doc in store.all() for a in incidents.agents_of(doc) if a in known):
             wf.change_load(agent, +1)
     STATE.update(
-        breach=breach, quantile=quant, names=names, workforce=wf, started_at=datetime.now(),
+        workforce_dir=folder, breach=breach, quantile=quant, names=names, workforce=wf, started_at=datetime.now(),
         queue={"day": queue["day"], "tickets": score(queue["tickets"], breach, quant)} if ready and queue else None,
         incidents=store,
         lists=json.loads(config.FORM_LISTS_FILE.read_text(encoding="utf-8")) if config.FORM_LISTS_FILE.exists() else None,
         info=json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {},
         recommender=Recommender(breach, quant, wf) if ready else None,
     )
+    if previous:
+        previous.cleanup()
 
 
 @asynccontextmanager
@@ -192,7 +195,7 @@ def _sync_load(before: list[str], after: list[str]) -> None:
 
 def _describe(doc: dict, at: datetime) -> dict:
     return {"ticket": incidents.request_of(doc, at), "settled": incidents.is_settled(doc, at),
-            **{k: doc[k] for k in ("helpers", "resolved_at", "log")}}
+            **{k: doc.get(k) for k in ("helpers", "resolved_at", "made_sla", "log")}}
 
 
 def _ready() -> None:
@@ -253,16 +256,24 @@ def assign_incident(number: str, body: AssignIn) -> dict:
 
 @app.post("/incidents/{number}/state", response_model=SavedIncident, include_in_schema=False)
 def change_state(number: str, body: StateIn) -> dict:
-    """Resolved releases the agents; any other state of a resolved incident reopens it."""
+    """Resolved (with the outcome) releases the agents; any other state of a resolved incident reopens it."""
     _ready()
     with CHANGES:
         doc = _saved(number)
         at, before = incidents.moment(doc, body.at), incidents.agents_of(doc)
         if body.state != doc["ticket"]["incident_state"]:
-            incidents.set_state(doc, body.state, at)
+            incidents.set_state(doc, body.state, at, body.made_sla)
             STATE["incidents"].save(doc)
             _sync_load(before, incidents.agents_of(doc))
     return _describe(doc, at)
+
+
+@app.post("/reload", include_in_schema=False)
+def reload() -> dict:
+    """For retrain.py only. Read the files in models/ again: new models without a restart."""
+    with CHANGES:
+        load_state()
+    return {"trained_at": STATE["info"].get("trained_at")}
 
 
 @app.get("/form-lists", include_in_schema=False)

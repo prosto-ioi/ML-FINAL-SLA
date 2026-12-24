@@ -90,7 +90,7 @@ function openActions(now) {
 function history(now) {
   const C = t().c, when = x => new Date(x).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return el("section", {}, el("h3", { textContent: C.history }), el("ol", { className: "history" }, ...[...now.log].reverse().map(e =>
-    el("li", {}, el("time", { textContent: when(e.at) }), el("span", { textContent: e.event === "state" ? C.event.state(C.states[e.state]) : C.event[e.event](e.agent) })))));
+    el("li", {}, el("time", { textContent: when(e.at) }), el("span", { textContent: e.event === "state" ? C.event.state(C.states[e.state], e.made_sla) : C.event[e.event](e.agent) })))));
 }
 function drawDetail() {
   const box = $("current-detail"), C = t().c, now = item();
@@ -100,14 +100,15 @@ function drawDetail() {
   const facts = [x.category, x.priority.slice(4), C.opened(opened), x.assigned_to ? [x.assigned_to, x.assignment_group].filter(Boolean).join(", ") : t().noAgent, now.helpers.length ? C.helpers(now.helpers.join(", ")) : null].filter(Boolean);
   const head = el("div", { className: "incident-head" }, el("h2", { textContent: x.number }), el("p", { className: "facts" }, ...facts.map(f => el("span", { textContent: f }))));
   if (done) {
-    box.replaceChildren(head, el("p", { className: "lead", textContent: C.solvedLong(dur(hoursBetween(x.opened_at, now.resolved_at))) }),
+    box.replaceChildren(head, el("p", { className: "lead", textContent: `${C.solvedLong(dur(hoursBetween(x.opened_at, now.resolved_at)))} ${now.made_sla == null ? C.noOutcome : C.outcome(now.made_sla)}` }),
       el("button", { type: "button", className: "ghost", textContent: C.reopen, disabled: busy, onclick: () => change("state", { state: "Active" }) }), history(now));
     return;
   }
   const state = el("select", { disabled: busy, onchange: e => change("state", { state: e.target.value }) }, ...OPTIONS.incident_state.map(s => new Option(C.states[s], s)));
   state.value = x.incident_state;
   head.firstChild.after(el("div", { className: "incident-tools" }, el("label", { className: "field" }, el("span", { textContent: t().state }), state),
-    el("button", { type: "button", className: "ghost", textContent: C.solve, disabled: busy, onclick: () => change("state", { state: "Resolved" }) })));
+    ...[[C.solve, true], [C.solveLate, false]].map(([text, ok]) =>
+      el("button", { type: "button", className: "ghost", textContent: text, disabled: busy, onclick: () => change("state", { state: "Resolved", made_sla: ok }) }))));
   const choice = picked && picked.agent_id !== x.assigned_to ? el("div", { className: "choice" }, el("span", { textContent: C.picked(picked.agent_id) }),
     el("button", { type: "button", className: "assign", textContent: x.assigned_to ? C.move : C.give, disabled: busy, onclick: () => give(picked.agent_id) })) : "";
   if (answerFailed) { box.replaceChildren(head, failure(loadAnswer, answerFailed)); return; }

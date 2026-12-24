@@ -76,6 +76,9 @@ def prepare() -> dict:
     _dirs()
     steps = StepLog()
     log = load_clean_log(log=steps)
+    if config.NEW_EVENTS:
+        log = pd.concat([log, pd.read_parquet(config.NEW_EVENTS)], ignore_index=True)
+        steps.add("add closed incidents of the service", log)
     targets = incident_targets(log)
     split = time_split(targets)
     steps.add("incident table", targets.reset_index(), note="one row per incident, labels")
@@ -399,9 +402,9 @@ STEPS = {"prepare": prepare, "train": train, "workforce": workforce, "replay": r
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="SLA-breach prediction pipeline")
-    parser.add_argument("step", choices=list(STEPS) + ["all"])
+    parser.add_argument("step", choices=list(STEPS) + ["all"], nargs="+")
     args = parser.parse_args()
-    steps = list(STEPS) if args.step == "all" else [args.step]
+    steps = list(STEPS) if "all" in args.step else args.step
     for s in steps:
         t0 = time.time()
         _log(f"=== {s} ===")

@@ -58,9 +58,9 @@ export const T = {
     c: {
       none: "Текущих инцидентов пока нет", noneText: "Проверьте новый инцидент и добавьте его. Он появится здесь и сохранится, даже если перезапустить сервис.", first: "Новый инцидент",
       allSolved: "Все инциденты решены.", resolved: n => `Решённые: ${n}`, solvedIn: h => `решён за ${h}`, solvedLong: h => `Решён за ${h}.`,
-      opened: d => `открыт ${d}`, helpers: a => `помогают: ${a}`, solve: "Отметить решённым", reopen: "Вернуть в работу", picked: a => `Выбран ${a}`, move: "Передать", give: "Назначить", giveTo: a => `Назначить: ${a}`,
+      opened: d => `открыт ${d}`, helpers: a => `помогают: ${a}`, solve: "Решён в срок", solveLate: "Решён с опозданием", outcome: ok => ok ? "Срок соблюдён." : "Срок сорван.", noOutcome: "Итог по сроку не указан: такой инцидент не попадёт в обучение.", reopen: "Вернуть в работу", picked: a => `Выбран ${a}`, move: "Передать", give: "Назначить", giveTo: a => `Назначить: ${a}`,
       states: { "New": "Новый", "Active": "В работе", "Awaiting User Info": "Ждём пользователя", "Awaiting Vendor": "Ждём поставщика", "Awaiting Problem": "Ждём решения проблемы", "Awaiting Evidence": "Ждём подтверждения", "Resolved": "Решён" },
-      history: "История", event: { added: a => a ? `Добавлен, исполнитель ${a}` : "Добавлен без исполнителя", assigned: a => `Назначен ${a}`, moved: a => `Передан: ${a}`, joined: a => `Подключён ${a}`, state: x => `Статус: ${x}` },
+      history: "История", event: { added: a => a ? `Добавлен, исполнитель ${a}` : "Добавлен без исполнителя", assigned: a => `Назначен ${a}`, moved: a => `Передан: ${a}`, joined: a => `Подключён ${a}`, state: (x, ok) => `Статус: ${x}${ok == null ? "" : ok ? ", в срок" : ", с опозданием"}` },
       first1h: "Это прогноз на момент назначения. Он обновится через час или сразу, если сменить статус или исполнителя.",
       note: "Инциденты хранятся в этом сервисе. В систему заявок ничего не отправляется.", failed: "Не получилось сохранить изменение. Попробуйте ещё раз.",
     },
@@ -161,9 +161,9 @@ export const T = {
     c: {
       none: "No current incidents yet", noneText: "Check a new incident and add it. It will appear here and stay, even after the service restarts.", first: "New incident",
       allSolved: "Every incident is resolved.", resolved: n => `Resolved: ${n}`, solvedIn: h => `resolved in ${h}`, solvedLong: h => `Resolved in ${h}.`,
-      opened: d => `opened ${d}`, helpers: a => `helping: ${a}`, solve: "Mark as resolved", reopen: "Reopen", picked: a => `${a} is chosen`, move: "Reassign", give: "Assign", giveTo: a => `Assign to ${a}`,
+      opened: d => `opened ${d}`, helpers: a => `helping: ${a}`, solve: "Resolved in time", solveLate: "Resolved late", outcome: ok => ok ? "The SLA was met." : "The SLA was missed.", noOutcome: "The outcome is not given: the models will not learn from this incident.", reopen: "Reopen", picked: a => `${a} is chosen`, move: "Reassign", give: "Assign", giveTo: a => `Assign to ${a}`,
       states: { "New": "New", "Active": "Active", "Awaiting User Info": "Awaiting user info", "Awaiting Vendor": "Awaiting vendor", "Awaiting Problem": "Awaiting problem", "Awaiting Evidence": "Awaiting evidence", "Resolved": "Resolved" },
-      history: "History", event: { added: a => a ? `Added, assigned to ${a}` : "Added without an agent", assigned: a => `Assigned to ${a}`, moved: a => `Reassigned to ${a}`, joined: a => `${a} joined`, state: x => `State: ${x}` },
+      history: "History", event: { added: a => a ? `Added, assigned to ${a}` : "Added without an agent", assigned: a => `Assigned to ${a}`, moved: a => `Reassigned to ${a}`, joined: a => `${a} joined`, state: (x, ok) => `State: ${x}${ok == null ? "" : ok ? ", in time" : ", late"}` },
       first1h: "This is the forecast made at the assignment. It is updated after an hour, or at once if the state or the agent changes.",
       note: "Incidents are kept in this service. Nothing is sent to the ticketing system.", failed: "The change was not saved. Try again.",
     },
