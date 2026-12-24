@@ -93,7 +93,7 @@ export function drawAnswer({ data: d, body, free, settled }, controls = () => nu
   const [a, m, b, s] = [h.q10, h.q50, h.q90, spent].map(dur), cut = spent > h.q10;
   const text = (spent >= h.q90 ? L.timeOver(s, b) : spent >= h.q50 ? L.timeLate(s, m, b) : cut ? L.timeCut(s, m, b) : L.timeText(a, m, b) + (d.stage === 2 ? ` ${L.timeSpent(s)}` : ""))
     .replaceAll("..", ".");   // "дн." at the end of a sentence
-  const middle = spent < h.q50 ? pin(X(h.q50), L.median(m)) : null, now = cut ? pin(X(spent), L.spent(s), middle ? "soft" : "") : null;
+  const middle = spent < h.q50 ? pin(X(h.q50), L.median(m)) : null, now = cut ? pin(X(spent), L.spent(s), !middle ? "" : X(spent) > 30 ? "soft left" : "soft") : null;
   const ticks = TICK_HOURS.map((v, i) => [X(v), L.ticks[i], v]).filter(k => k[2] <= top);
   const time = ruler(ticks, spent < h.q90 ? [[X(Math.max(h.q10, spent)), X(h.q90), "time"]] : [], [now, middle].filter(Boolean), text);
   time.classList.toggle("two", !!(now && middle));
