@@ -5,13 +5,13 @@
   "outcome": "replaced",
   "compared_on": 3582,
   "metrics": {
-    "current_brier": 0.13188337651965024,
-    "current_coverage_q10_q90": 0.6443327749860414,
-    "current_pinball_mean": 0.34594231872048964,
-    "current_roc_auc": 0.8574504532415737,
-    "new_brier": 0.1202283869271742,
-    "new_coverage_q10_q90": 0.7502791736460078,
-    "new_pinball_mean": 0.3057983232572822,
-    "new_roc_auc": 0.8796408312154802
+    "current_brier": 0.1322824005574053,
+    "current_coverage_q10_q90": 0.6353992183137912,
+    "current_pinball_mean": 0.34593876635584175,
+    "current_roc_auc": 0.8572349983644301,
+    "new_brier": 0.12017567393691404,
+    "new_coverage_q10_q90": 0.7548855388051368,
+    "new_pinball_mean": 0.3052242058157592,
+    "new_roc_auc": 0.8798195250871256
   }
 }

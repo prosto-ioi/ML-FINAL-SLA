@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # The raw event log can be moved with an environment variable; the tests use
 # this to point the pipeline at a small synthetic log.
-RAW_LOG = Path(os.environ.get("SLA_RAW_LOG", ROOT / "data" / "raw" / "incident_event_log.csv"))
+RAW_LOG = Path(os.environ.get("SLA_RAW_LOG", ROOT / "data" / "incident_event_log_processed.csv"))
 PROCESSED_DIR = Path(os.environ.get("SLA_PROCESSED_DIR", ROOT / "data" / "processed"))
 MODELS_DIR = Path(os.environ.get("SLA_MODELS_DIR", ROOT / "models"))
 REPORTS_DIR = Path(os.environ.get("SLA_REPORTS_DIR", ROOT / "reports"))

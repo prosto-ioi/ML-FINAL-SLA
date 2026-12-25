@@ -18,11 +18,11 @@ add a supporting agent, hand over to the next shift or escalate.
 | | Stage 1 (at assignment) | Stage 2 (in progress) |
 |---|---|---|
 | M1 breach classifier (CatBoost), ROC-AUC | **0.853** (per-category baseline 0.691) | **0.909** (0.696) |
-| M1 PR-AUC (base rate 0.274) | 0.677 | 0.822 |
-| M2 quantile LightGBM, mean pinball loss (log h) | **0.347** (per-category 0.532) | **0.267** (0.532) |
-| M2 median absolute error, hours | 18.9 (per-category 34.6) | 11.9 (36.9) |
+| M1 PR-AUC (base rate 0.274) | 0.677 | 0.823 |
+| M2 quantile LightGBM, mean pinball loss (log h) | **0.347** (per-category 0.532) | **0.268** (0.532) |
+| M2 median absolute error, hours | 18.9 (per-category 34.6) | 11.6 (36.9) |
 | Q10–Q90 coverage (target 80%) | 74% | 74% |
-| Risky test tickets with a risk-lowering action (replay) | 95% | 87% |
+| Risky test tickets with a risk-lowering action (replay) | 95% | 82% |
 
 Skill levels (computed on the training period) hold on the test period: level 1 agents miss the SLA on
 46% of tickets, level 5 agents on 3%. All numbers: `reports/metrics/*.json`, figures: `reports/figures/`.
@@ -30,9 +30,11 @@ Skill levels (computed on the training period) hold on the test period: level 1 
 ## Repository
 
 ```
-data/              group_map.csv, resolver_map.csv  - our 24 teams / 60 agents (78 groups, 234 resolvers)
+data/              incident_event_log_processed.csv - the event log the project reads (our teams and agents)
+                   group_map.csv, resolver_map.csv  - 78 groups -> 24 teams, 234 resolvers -> 60 agents
+                   changes_groups_and_resolvers.xlsx - every replaced value (in Russian)
                    resolver_skills.csv              - our skill table (cross-check only)
-                   raw/                             - incident_event_log.csv (UCI dataset 498, CC BY 4.0)
+                   raw/                             - the source log (UCI dataset 498, CC BY 4.0) and what we changed in it
 src/sla/
   config.py        every fixed number of the methodology (thresholds, m = 10, split, ...)
   data.py          cleaning: "?" -> NaN, 5 empty columns dropped, group/resolver maps, dates, order
@@ -183,7 +185,7 @@ as closed incidents. On the 3,582 latest incidents the retrained models are bett
 |---|---|---|
 | ROC-AUC | 0.857 | **0.880** |
 | Brier score (lower is better) | 0.132 | **0.120** |
-| Pinball loss of the time forecast (lower is better) | 0.346 | **0.306** |
+| Pinball loss of the time forecast (lower is better) | 0.346 | **0.305** |
 | Q10–Q90 coverage (target 80%) | 64% | **75%** |
 
 CI (GitHub Actions) runs the tests on Python 3.12 and 3.13 and starts the three containers on every push.
@@ -200,7 +202,7 @@ keeps the load in its own file, so two copies would disagree.
 * **Quantiles of log(1 + hours)** – resolution time is heavy-tailed (median 22 h, mean 178 h).
 * **High/Critical → two agents** – 98–99.5% of them miss the SLA whoever works on them; a business rule, not a prediction.
 * **Hand-over only if the remaining work fits into one next shift** – a shift is 9 h and the median ticket 22 h, so the plain rule would fire on almost every ticket.
-* **Raw log + our two maps** – this reproduces the teams and agents of our merged log exactly; the merged log also recounts reassignments (2,125 rows), which changes no test ROC-AUC, PR-AUC or pinball loss by more than 0.002.
+* **The project reads our processed log** – teams and agents are already merged in it and moves inside one team are not counted as reassignments; the source log stays in `data/raw/`, and training on it changes no test ROC-AUC, PR-AUC or pinball loss by more than 0.002.
 * **The tested model is the deployed model** – retraining does not refit on the last 20%, so its metrics describe what is in use.
 * **A person marks the outcome** – the log has the result (`made_sla`) but not the SLA limits, so it cannot be computed.
 * **Models in a shared volume, not in the image** – a new version needs no new image, and the service works while MLflow is down.
@@ -210,7 +212,7 @@ keeps the load in its own file, so two copies would disagree.
 
 What-if scoring is an association, not a causal effect; the replay reports predicted risk reductions.
 15 of the 60 agents are virtual pools of rare resolvers, not persons; with real agents alone the replay finds a
-risk-lowering action for 94% (stage 1) and 86% (stage 2) of risky tickets.
+risk-lowering action for 94% (stage 1) and 82% (stage 2) of risky tickets.
 98% of incidents were opened in March–May 2016 and March has a much higher breach rate (60% vs 23%) –
 `open_month` captures this drift (see the ablation in notebook 03). Q10–Q90 coverage is 74%, slightly below 80%.
 

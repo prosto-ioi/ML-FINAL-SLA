@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-12-22T23:47:50",
+  "trained_at": "2026-12-25T22:04:41",
   "training_period": "first 80% of incidents by opening time",
   "cutoff": "2016-05-11 00:19:00",
   "stages": {
@@ -65,17 +65,17 @@
         "sys_mod_count",
         "hours_spent"
       ],
-      "f1_threshold": 0.37498676016382815,
+      "f1_threshold": 0.3458504395341183,
       "test_metrics": {
-        "roc_auc": 0.9086361541375791,
-        "pr_auc": 0.8215782845191438,
-        "f1": 0.7004426955238564,
-        "brier": 0.10347212604328099
+        "roc_auc": 0.9086578718126295,
+        "pr_auc": 0.8226170962506154,
+        "f1": 0.7022094140249759,
+        "brier": 0.10338235291664147
       },
       "test_quantile_metrics": {
-        "pinball_mean": 0.2673258705541759,
-        "mae_hours": 107.19269189004623,
-        "coverage_q10_q90": 0.7393887945670629
+        "pinball_mean": 0.2680885749336906,
+        "mae_hours": 107.28152317588143,
+        "coverage_q10_q90": 0.745048104131296
       }
     }
   }

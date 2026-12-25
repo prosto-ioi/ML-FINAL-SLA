@@ -59,7 +59,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cut", default="2016-04-15", help="incidents opened from this day on are the new ones")
     args = parser.parse_args()
-    raw_path = Path(os.environ.get("SLA_RAW_LOG", ROOT / "data" / "raw" / "incident_event_log.csv"))
+    raw_path = Path(os.environ.get("SLA_RAW_LOG", ROOT / "data" / "incident_event_log_processed.csv"))
     with tempfile.TemporaryDirectory(prefix="sla_simulation_") as tmp:
         t = Path(tmp)
         os.environ.update(SLA_RAW_LOG=str(t / "past.csv"), SLA_PROCESSED_DIR=str(t / "processed"), SLA_MODELS_DIR=str(t / "models"),

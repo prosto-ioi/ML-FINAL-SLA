@@ -40,12 +40,12 @@ class StepLog:
 
 
 def read_raw_log(path: Path | str | None = None) -> pd.DataFrame:
-    """Read the CSV exactly as published, with "?" turned into NaN."""
+    """Read the event log, with "?" turned into NaN."""
     path = Path(path or config.RAW_LOG)
     if not path.exists():
         raise FileNotFoundError(
-            f"Event log not found at {path}. Download incident_event_log.csv from the UCI "
-            "repository (dataset 498) and put it in data/raw/ - see data/raw/README.md."
+            f"Event log not found at {path}. It is part of the repository "
+            "(data/incident_event_log_processed.csv) - see data/raw/README.md."
         )
     return pd.read_csv(path, na_values=[config.MISSING_TOKEN], keep_default_na=True, low_memory=False)
 
@@ -93,7 +93,8 @@ def apply_workforce_maps(df: pd.DataFrame) -> pd.DataFrame:
 
     Why: 78 groups and 234 resolvers are too many and too sparse for skill
     statistics and for a workforce database; the maps keep every busy group and
-    resolver and pool the rare ones. Values missing from a map are kept as is.
+    resolver and pool the rare ones. Values missing from a map are kept as is, so our
+    processed log, which has the teams and agents already, passes through unchanged.
     """
     df = df.copy()
     for path, col, src, dst in [(config.GROUP_MAP, "assignment_group", "original_group", "new_group"),
