@@ -1,0 +1,326 @@
+{
+  "score": {
+    "1": {
+      "roc_auc": 0.8530547920854358,
+      "roc_auc_low": 0.8413697921261755,
+      "roc_auc_high": 0.8652536597662713,
+      "pr_auc": 0.6770991810564784,
+      "pr_auc_low": 0.6487180439762066,
+      "pr_auc_high": 0.7059660296169613,
+      "rule_agent_roc_auc": 0.7883606533641885,
+      "rule_team_roc_auc": 0.7353590695826265,
+      "moderate_share": 0.9445544554455445,
+      "moderate_roc_auc": 0.8384763259799521,
+      "from_june_tickets": 205,
+      "from_june_roc_auc": 0.7354033422735713
+    },
+    "2": {
+      "roc_auc": 0.9086578718126295,
+      "roc_auc_low": 0.8983895415906409,
+      "roc_auc_high": 0.9183623212727315,
+      "pr_auc": 0.8226170962506154,
+      "pr_auc_low": 0.8027002059750328,
+      "pr_auc_high": 0.8411520138020256,
+      "rule_agent_roc_auc": 0.7839511609706031,
+      "rule_team_roc_auc": 0.7514080292657737,
+      "moderate_share": 0.9377652050919377,
+      "moderate_roc_auc": 0.8977866089271291,
+      "from_june_tickets": 205,
+      "from_june_roc_auc": 0.8743552713018362
+    }
+  },
+  "random_split_of_events": {
+    "rows": 141712,
+    "roc_auc": 0.9998519497459403,
+    "test_rows_with_the_incident_in_training": 0.9885896527285613
+  },
+  "retrained": {
+    "stage 1, as in the project": {
+      "tickets": 14658,
+      "valid_roc_auc": 0.8418241368390514,
+      "valid_brier": 0.13214386584121796,
+      "test_roc_auc": 0.8560258906860935,
+      "test_brier": 0.13483755185095683
+    },
+    "stage 1, without the month": {
+      "tickets": 14658,
+      "valid_roc_auc": 0.8360132604906912,
+      "valid_brier": 0.14861514005118248,
+      "test_roc_auc": 0.8524730399194997,
+      "test_brier": 0.14257986214709314
+    },
+    "stage 1, labels known on the cut-off day": {
+      "tickets": 11044,
+      "valid_roc_auc": 0.8364305999290025,
+      "valid_brier": 0.13542567580684292,
+      "test_roc_auc": 0.836875124172818,
+      "test_brier": 0.1455425338657859
+    },
+    "stage 2, as in the project": {
+      "tickets": 14658,
+      "valid_roc_auc": 0.9103388865882581,
+      "valid_brier": 0.09574109878473688,
+      "test_roc_auc": 0.908517109103969,
+      "test_brier": 0.1033556031596787
+    },
+    "stage 2, without the month": {
+      "tickets": 14658,
+      "valid_roc_auc": 0.9024275467427868,
+      "valid_brier": 0.11031339117081328,
+      "test_roc_auc": 0.9072530599801967,
+      "test_brier": 0.11002288438789161
+    },
+    "stage 2, labels known on the cut-off day": {
+      "tickets": 11044,
+      "valid_roc_auc": 0.9079487634599455,
+      "valid_brier": 0.09481147011113711,
+      "test_roc_auc": 0.8970710899940235,
+      "test_brier": 0.10968248902931725
+    }
+  },
+  "settings": [
+    {
+      "stage": 1,
+      "depth": 6,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "trees": 278,
+      "valid_roc_auc": 0.8418241368390514,
+      "project": true
+    },
+    {
+      "stage": 1,
+      "depth": 4,
+      "learning_rate": 0.08,
+      "l2_leaf_reg": 3.0,
+      "trees": 633,
+      "valid_roc_auc": 0.8437297233854555,
+      "project": false
+    },
+    {
+      "stage": 1,
+      "depth": 5,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 10.0,
+      "trees": 372,
+      "valid_roc_auc": 0.8442080577190096,
+      "project": false
+    },
+    {
+      "stage": 1,
+      "depth": 4,
+      "learning_rate": 0.08,
+      "l2_leaf_reg": 1.0,
+      "trees": 210,
+      "valid_roc_auc": 0.8410656668888559,
+      "project": false
+    },
+    {
+      "stage": 1,
+      "depth": 4,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 10.0,
+      "trees": 926,
+      "valid_roc_auc": 0.8478166030732981,
+      "project": false
+    },
+    {
+      "stage": 1,
+      "depth": 7,
+      "learning_rate": 0.08,
+      "l2_leaf_reg": 10.0,
+      "trees": 93,
+      "valid_roc_auc": 0.840168790013442,
+      "project": false
+    },
+    {
+      "stage": 1,
+      "depth": 7,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 1.0,
+      "trees": 220,
+      "valid_roc_auc": 0.8385654841917146,
+      "project": false
+    },
+    {
+      "stage": 2,
+      "depth": 6,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 3.0,
+      "trees": 401,
+      "valid_roc_auc": 0.9103388865882581,
+      "project": true
+    },
+    {
+      "stage": 2,
+      "depth": 4,
+      "learning_rate": 0.08,
+      "l2_leaf_reg": 3.0,
+      "trees": 414,
+      "valid_roc_auc": 0.9108471168176594,
+      "project": false
+    },
+    {
+      "stage": 2,
+      "depth": 5,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 10.0,
+      "trees": 276,
+      "valid_roc_auc": 0.9086647164208191,
+      "project": false
+    },
+    {
+      "stage": 2,
+      "depth": 4,
+      "learning_rate": 0.08,
+      "l2_leaf_reg": 1.0,
+      "trees": 303,
+      "valid_roc_auc": 0.9090284498202925,
+      "project": false
+    },
+    {
+      "stage": 2,
+      "depth": 4,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 10.0,
+      "trees": 745,
+      "valid_roc_auc": 0.9105199228464436,
+      "project": false
+    },
+    {
+      "stage": 2,
+      "depth": 7,
+      "learning_rate": 0.08,
+      "l2_leaf_reg": 10.0,
+      "trees": 205,
+      "valid_roc_auc": 0.9099303093450141,
+      "project": false
+    },
+    {
+      "stage": 2,
+      "depth": 7,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 1.0,
+      "trees": 193,
+      "valid_roc_auc": 0.9082793915410116,
+      "project": false
+    }
+  ],
+  "early": {
+    "1": {
+      "late_tickets": 969,
+      "median_hours_left": 245.25,
+      "share_more_than_24h_left": 0.9318885448916409,
+      "of_them_high_tier": 0.6323366555924695,
+      "of_them_medium_or_high": 0.8992248062015504,
+      "all_tickets_solved_within_an_hour": 0.3751060820367751,
+      "hours_left_shares": {
+        "< 1 hour": 0.025799793601651185,
+        "1-24 hours": 0.04231166150670795,
+        "1-7 days": 0.27038183694530443,
+        "> 7 days": 0.6615067079463365
+      }
+    },
+    "2": {
+      "late_tickets": 969,
+      "median_hours_left": 158.33333333333334,
+      "share_more_than_24h_left": 0.7956656346749226,
+      "of_them_high_tier": 0.6199740596627756,
+      "of_them_medium_or_high": 0.8625162127107653,
+      "all_tickets_solved_within_an_hour": 0.4557284299858557,
+      "hours_left_shares": {
+        "< 1 hour": 0.11042311661506708,
+        "1-24 hours": 0.09391124871001032,
+        "1-7 days": 0.32301341589267285,
+        "> 7 days": 0.4726522187822497
+      }
+    }
+  },
+  "agents": {
+    "skill_levels": 1048,
+    "skill_levels_from_1_or_2_tickets": 341,
+    "strong_breach_rate": 0.2698744769874477,
+    "strong_tickets": 478,
+    "weak_breach_rate": 0.521190261496844,
+    "weak_tickets": 1109,
+    "gap_at_the_same_risk": 0.19566122578835182,
+    "bands": [
+      "20-30%",
+      "30-40%",
+      "40-50%",
+      "50-60%",
+      "60-100%"
+    ],
+    "strong_by_band": [
+      0.1724137931034483,
+      0.2595419847328244,
+      0.34285714285714286,
+      0.2692307692307692,
+      0.6041666666666666
+    ],
+    "weak_by_band": [
+      0.4251012145748988,
+      0.41509433962264153,
+      0.4857142857142857,
+      0.559748427672956,
+      0.7543859649122807
+    ]
+  },
+  "short_form_roc_auc": {
+    "all fields": 0.8530547920854358,
+    "short form": 0.8430395253642335,
+    "short form of a new ticket without an agent": 0.6826496689663272
+  },
+  "interval": {
+    "1": {
+      "test_coverage": 0.7116581777023203,
+      "test_coverage_calibrated": 0.8389926428975665
+    },
+    "2": {
+      "test_coverage": 0.7292020373514432,
+      "test_coverage_calibrated": 0.8480475382003395
+    }
+  },
+  "label": {
+    "late_incidents": 9115,
+    "flag_changes_at_closing": 0.9997805814591333,
+    "moderate_limit_working_hours": 153.4,
+    "moderate_labels_explained": 0.9928407057018666,
+    "closed_5_days_after_the_solution": 0.8590017977912849,
+    "high_and_critical": 678,
+    "high_and_critical_in_time": 7,
+    "closed_10_to_23_march": 78,
+    "closed_24_march": 3114,
+    "late_of_them": 2519
+  },
+  "errors": {
+    "1": {
+      "missed": 94,
+      "missed_share_of_late": 0.09700722394220847,
+      "missed_reassigned_later": 0.7127659574468085,
+      "warned_reassigned_later": 0.5548489666136724,
+      "false_alarms": 472,
+      "false_alarms_share_of_high_tier": 0.4287011807447775,
+      "false_alarms_median_hours": 22.516666666666666,
+      "low_tier_in_time_median_hours": 0.3333333333333333,
+      "auc_agent_solved_50_or_more": 0.9046776563704878,
+      "auc_agent_solved_fewer_than_10": 0.7723232788395118,
+      "share_closed_within_a_day_of_the_limit": 0.08005657708628006,
+      "auc_within_a_day_of_the_limit": 0.5868725868725869
+    },
+    "2": {
+      "missed": 107,
+      "missed_share_of_late": 0.11042311661506708,
+      "missed_reassigned_later": 0.40186915887850466,
+      "warned_reassigned_later": 0.28315946348733234,
+      "false_alarms": 289,
+      "false_alarms_share_of_high_tier": 0.30104166666666665,
+      "false_alarms_median_hours": 25.675,
+      "low_tier_in_time_median_hours": 0.43333333333333335,
+      "auc_agent_solved_50_or_more": 0.9323222197657761,
+      "auc_agent_solved_fewer_than_10": 0.8683059859530449,
+      "share_closed_within_a_day_of_the_limit": 0.0794908062234795,
+      "auc_within_a_day_of_the_limit": 0.6834748160724392
+    }
+  }
+}

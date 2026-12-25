@@ -1,5 +1,6 @@
 """The whole offline pipeline and every API endpoint, on the synthetic log."""
 import json
+from datetime import datetime, timedelta
 
 import pandas as pd
 import pytest
@@ -82,10 +83,17 @@ def test_stage1_request(client, ticket):
     body = {k: v for k, v in ticket.items() if k not in ("incident_state", "reassignment_count", "sys_mod_count")}
     body["stage"] = 1
     assert client.post("/predict", json=body).status_code == 200
+    # a ticketing system may send an offset, or have a clock that runs ahead of the container
+    ahead = (datetime.now() + timedelta(hours=5)).isoformat(timespec="seconds")
+    for times in ({"opened_at": "2016-05-18T15:49:00Z"}, {"opened_at": ahead},
+                  {"opened_at": "2016-05-18T15:49:00Z", "event_at": "2016-05-19T15:54:00"}):
+        r = client.post("/recommend", json={"category": body["category"], "assigned_to": body["assigned_to"], **times})
+        assert r.status_code == 200, r.text
 
 
 def test_bad_input_is_rejected(client, ticket):
-    assert client.post("/predict", json={**ticket, "priority": "urgent"}).status_code == 422
+    for wrong in ({"priority": "urgent"}, {"priority": "4 - Critical"}, {"impact": "4 - Low"}):  # only the levels of the log
+        assert client.post("/predict", json={**ticket, **wrong}).status_code == 422
     assert client.post("/predict", json={**ticket, "event_at": "2000-01-01T00:00:00"}).status_code == 422
     assert client.post("/predict", json={"stage": 1}).status_code == 422
     late = {**ticket, "stage": 2, "assigned_at": "2030-01-01T00:00:00"}

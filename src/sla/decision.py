@@ -7,8 +7,10 @@ are kept (what-if scoring).
     1 risk tier   probability vs 20% and 40%; priority checked
     2 candidates  on shift now, free capacity, skill level 3 or higher
     3 what-if     classifier re-run with every candidate (team and agent replaced)
-    4 ranking     by the drop in risk, then by load
-    5 action      reassign, move to another team, add an agent, hand over or escalate
+    4 ranking     the lowest risk after the change first, then the lower load
+    5 action      reassign, move to another team, add an agent, hand over or escalate;
+                  the ticket's own team goes first: another team is suggested only if
+                  nobody in the own one lowers the risk by at least 2 points
 
 What-if scoring shows an association, not a proven effect: the result is a
 suggestion and the dispatcher decides.

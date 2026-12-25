@@ -143,8 +143,9 @@ def compare(folder: Path) -> tuple[dict, dict, int]:
 
 
 def is_better(new: dict, current: dict) -> bool:
-    """Ranks risky incidents better and forecasts the time at least as well (1% is noise)."""
-    return new["roc_auc"] > current["roc_auc"] and new["pinball_mean"] <= current["pinball_mean"] * 1.01
+    """Ranks risky incidents clearly better and forecasts the time at least as well (1% is noise)."""
+    return (new["roc_auc"] >= current["roc_auc"] + config.RETRAIN_MIN_GAIN
+            and new["pinball_mean"] <= current["pinball_mean"] * 1.01)
 
 
 def retrain(force: bool = False, now: datetime | None = None) -> str:

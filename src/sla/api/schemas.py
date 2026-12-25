@@ -2,14 +2,24 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from ..features import SNAPSHOT_COLUMNS
 
-LEVEL_PATTERN = r"^[1-4] - [A-Za-z]+$"
+# The values of the log. Anything else ("4 - Critical") would be read as a wrong level.
+Priority = Literal["1 - Critical", "2 - High", "3 - Moderate", "4 - Low"]
+Level = Literal["1 - High", "2 - Medium", "3 - Low"]
+
+
+def _local(at: datetime) -> datetime:
+    """A time with an offset ("...Z", "...+05:00") becomes local: the log and the shifts have no time zone."""
+    return at.astimezone().replace(tzinfo=None) if at.tzinfo else at
+
+
+LocalTime = Annotated[datetime, AfterValidator(_local)]
 
 
 class TicketIn(BaseModel):
@@ -27,9 +37,9 @@ class TicketIn(BaseModel):
 
     number: str = Field("INC-NEW", description="incident id, echoed back")
     stage: Literal[1, 2] = Field(1, description="1 = at assignment, 2 = in progress")
-    opened_at: datetime
-    assigned_at: datetime | None = Field(None, description="first assignment; stage 1 defaults to event_at")
-    event_at: datetime | None = Field(None, description="moment of the request; defaults to now")
+    opened_at: LocalTime
+    assigned_at: LocalTime | None = Field(None, description="first assignment; stage 1 defaults to event_at")
+    event_at: LocalTime | None = Field(None, description="moment of the request; defaults to now")
 
     category: str | None = None
     subcategory: str | None = None
@@ -40,9 +50,9 @@ class TicketIn(BaseModel):
     opened_by: str | None = None
     assignment_group: str | None = None
     assigned_to: str | None = None
-    priority: str = Field("3 - Moderate", pattern=LEVEL_PATTERN)
-    impact: str = Field("2 - Medium", pattern=LEVEL_PATTERN)
-    urgency: str = Field("2 - Medium", pattern=LEVEL_PATTERN)
+    priority: Priority = "3 - Moderate"
+    impact: Level = "2 - Medium"
+    urgency: Level = "2 - Medium"
 
     incident_state: str | None = Field(None, description="stage 2 only")
     reassignment_count: int = Field(0, ge=0)
@@ -51,8 +61,8 @@ class TicketIn(BaseModel):
 
     @model_validator(mode="after")
     def _times(self):
-        if self.event_at is None:
-            self.event_at = datetime.now()
+        if self.event_at is None:  # now, but not before the ticket itself: a container may run in another time zone
+            self.event_at = max(t for t in (datetime.now(), self.opened_at, self.assigned_at) if t is not None)
         if self.stage == 1 and self.assigned_at is None:
             self.assigned_at = self.event_at
         if self.event_at < self.opened_at:
@@ -168,13 +178,13 @@ class AssignIn(BaseModel):
     agent_id: str
     role: Literal["main", "support"] = "main"
     advised: bool = False
-    at: datetime
+    at: LocalTime
 
 
 class StateIn(BaseModel):
     state: Literal["New", "Active", "Awaiting User Info", "Awaiting Vendor", "Awaiting Problem",
                    "Awaiting Evidence", "Resolved"]
-    at: datetime
+    at: LocalTime
     made_sla: bool | None = Field(None, description="was the deadline met; required for Resolved, the models learn from it")
 
     @model_validator(mode="after")

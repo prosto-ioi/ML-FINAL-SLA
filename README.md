@@ -21,11 +21,13 @@ add a supporting agent, hand over to the next shift or escalate.
 | M1 PR-AUC (base rate 0.274) | 0.677 | 0.823 |
 | M2 quantile LightGBM, mean pinball loss (log h) | **0.347** (per-category 0.532) | **0.268** (0.532) |
 | M2 median absolute error, hours | 18.9 (per-category 34.6) | 11.6 (36.9) |
-| Q10–Q90 coverage (target 80%) | 74% | 74% |
+| Q10–Q90 coverage (target 80%) | 74% | 75% |
 | Risky test tickets with a risk-lowering action (replay) | 95% | 82% |
 
-Skill levels (computed on the training period) hold on the test period: level 1 agents miss the SLA on
-46% of tickets, level 5 agents on 3%. All numbers: `reports/metrics/*.json`, figures: `reports/figures/`.
+Skill levels (computed on the training period) hold on the test period: agents of level 1 miss the SLA on 46% of tickets,
+agents of level 5 on 3.5% (agent and category pairs with at least 10 training tickets).
+95% intervals, simple rules, the time left after a warning and other checks are in notebook 06.
+All numbers: `reports/metrics/*.json`, figures: `reports/figures/`.
 
 ## Repository
 
@@ -52,7 +54,7 @@ src/sla/
   plots.py         report figures
   api/             FastAPI service (main.py, schemas.py) and its web interface:
                    static/index.html, style.css, js/ (one module per view, no build step)
-notebooks/         01_eda -> 02_data_pipeline -> 03_models -> 04_decision_layer -> 05_service_demo
+notebooks/         01_eda -> 02_data_pipeline -> 03_models -> 04_decision_layer -> 05_service_demo -> 06_checks
 tests/             40 tests on a small synthetic log (scripts/make_synthetic_log.py)
 scripts/           make_synthetic_log.py, simulate_retraining.py (the monthly cycle on real data)
 reports/           metrics/*.json and figures/*.png produced by the pipeline
@@ -68,6 +70,7 @@ run_service.sh     one-command start on macOS and Linux (setup.bat + run_service
 ## Reproduce
 
 Python 3.12 or 3.13 (results produced with 3.13; the pinned numpy needs 3.12+, so Python 3.11 will not install).
+Versions and random seeds are fixed. Only CatBoost depends on the processor: on another computer its ROC-AUC can differ by up to 0.003.
 
 ```bash
 git clone https://github.com/prosto-ioi/ML-FINAL-SLA.git && cd ML-FINAL-SLA
@@ -120,7 +123,8 @@ the load of the agents. The forecast made at the assignment (stage 1) stays in f
 changes; then the stage 2 model takes over.
 
 The short form is enough for a useful answer: on the test period stage 1 keeps ROC-AUC 0.843 with only category, priority,
-agent, team and times (0.853 with all fields). Without an agent it drops to 0.68, so the page calls that estimate rough.
+agent, team and times (0.853 with all fields). A new ticket without an agent and a team
+gets only 0.68, so the page calls that estimate rough until an agent is chosen (notebook 06).
 
 | View | For whom | What it answers |
 |---|---|---|
@@ -164,9 +168,11 @@ docker compose up --build -d      # service http://localhost:8000, MLflow http:/
 1. **New data.** An incident is closed on the page with its outcome: resolved in time or late. The service keeps every step of it.
    Once a month the closed incidents become rows of the event log. Only those opened more than 30 days ago are used: among younger
    ones mostly the quick ones are closed, and the models would promise too much.
-2. **Training.** The same pipeline runs on the old and the new data together, in a temporary folder.
+2. **Training.** The same pipeline runs on the old and the new data together, in a temporary folder. The newest 20% stay out of the
+   training for the comparison, so a new incident first tests the models and teaches them in one of the later months.
 3. **Comparison.** The new and the working models are scored on the same latest incidents, which neither has seen.
-   The new ones go to work only if they rank the risk better (ROC-AUC) and forecast the time at least as well (pinball loss).
+   The new ones go to work only if they rank the risk clearly better (ROC-AUC higher by 0.003 or more: two trainings on the same
+   data differ by up to that much) and forecast the time at least as well (pinball loss).
 4. **Registry.** Every version is stored in MLflow with its metrics; the alias `production` marks the one in use. The service reads
    the new files without a restart.
 
@@ -196,25 +202,33 @@ keeps the load in its own file, so two copies would disagree.
 ## Design decisions (one line each)
 
 * **Time split by incident** – a random row split would put events of one ticket on both sides.
-* **Stage tables keep 18,193 of 24,918 incidents** – the rest got their agent together with "Resolved"; there is no moment to predict at.
+* **Stage tables keep 18,193 of 24,918 incidents** – 6,067 got their agent together with "Resolved" and 658 never got one; there is no moment to predict at.
 * **Stage 2 = one random update per ticket** – the service is called on every update, so this matches production.
-* **Model and F1 threshold chosen on the last 15% of the training period** – the test period is scored once.
+* **Model and F1 threshold chosen on the last 15% of the training period** – no choice is made on the test period.
 * **Quantiles of log(1 + hours)** – resolution time is heavy-tailed (median 22 h, mean 178 h).
-* **High/Critical → two agents** – 98–99.5% of them miss the SLA whoever works on them; a business rule, not a prediction.
+* **High/Critical → two agents** – 98–99.5% of them miss the SLA, so a forecast adds little; a business rule, not a prediction.
 * **Hand-over only if the remaining work fits into one next shift** – a shift is 9 h and the median ticket 22 h, so the plain rule would fire on almost every ticket.
-* **The project reads our processed log** – teams and agents are already merged in it and moves inside one team are not counted as reassignments; the source log stays in `data/raw/`, and training on it changes no test ROC-AUC, PR-AUC or pinball loss by more than 0.002.
+* **The project reads our processed log** – teams and agents are already merged in it and moves inside one team are not counted as reassignments; the source log stays in `data/raw/`, and training on it (on the same computer) changes no test ROC-AUC, PR-AUC or pinball loss by more than 0.002.
 * **The tested model is the deployed model** – retraining does not refit on the last 20%, so its metrics describe what is in use.
-* **A person marks the outcome** – the log has the result (`made_sla`) but not the SLA limits, so it cannot be computed.
+* **A person marks the outcome** – the log has the result (`made_sla`) but not the SLA limits, they can only be estimated (notebook 06).
 * **Models in a shared volume, not in the image** – a new version needs no new image, and the service works while MLflow is down.
-* **Shifts, status and load are synthetic** – used only by the decision layer, never by model training.
+* **Shifts are estimated from the hours of activity in the log, breaks and load are simulated** – used only by the decision layer,
+  never by model training.
 
 ## Limitations
 
-What-if scoring is an association, not a causal effect; the replay reports predicted risk reductions.
-15 of the 60 agents are virtual pools of rare resolvers, not persons; with real agents alone the replay finds a
-risk-lowering action for 94% (stage 1) and 82% (stage 2) of risky tickets.
-98% of incidents were opened in March–May 2016 and March has a much higher breach rate (60% vs 23%) –
-`open_month` captures this drift (see the ablation in notebook 03). Q10–Q90 coverage is 74%, slightly below 80%.
+* **What-if scoring is an association, not a causal effect.** The replay reports predicted risk reductions. In the log itself tickets
+  of a similar risk were late in 27% of cases with agents of level 4–5 and in 52% with agents of level 1–2 (notebook 06): a good sign,
+  not a proof. Only an experiment can give one.
+* **One season.** 98% of incidents were opened in March–May 2016 and March has a much higher breach rate (60% vs 23%). `open_month`
+  captures this drift (ablation in notebooks 03 and 06). A part of it is bookkeeping: almost nothing was closed between 10 and 23 March.
+* **`made_sla` changes when an incident is closed**, so M1 predicts a late closing and M2 the time to the solution.
+* **Labels come late.** 2,014 training tickets were closed after the cut-off day. With only the labels known on that day ROC-AUC is
+  0.837 and 0.897 instead of 0.853 and 0.909.
+* **Q10–Q90 coverage is 74–75%**, below the target of 80%.
+* **No real roster.** Shifts are estimated from the log, breaks and load are simulated. Rare names of the log are merged, so one
+  agent can stand for several people.
+* **There is no login.** The service is a demo for one desk; in a company it belongs behind the corporate sign-in.
 
 Data: C. Amaral, M. Fantinato, S. Peres. *Incident management process enriched event log*, UCI Machine Learning Repository,
 2018, https://doi.org/10.24432/C57S4H, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

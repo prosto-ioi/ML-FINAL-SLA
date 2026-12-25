@@ -185,3 +185,4 @@ NEW_EVENTS = os.environ.get("SLA_NEW_EVENTS")
 SERVICE_URL = os.environ.get("SLA_SERVICE_URL", "http://localhost:8000")
 RETRAIN_LAG_DAYS = 30  # by then 90% of incidents are closed; younger ones would be mostly the quick ones
 RETRAIN_MIN_NEW = 500  # about 2% of the log: fewer cannot change the models
+RETRAIN_MIN_GAIN = 0.003  # ROC-AUC; two trainings on the same data differ by up to this much

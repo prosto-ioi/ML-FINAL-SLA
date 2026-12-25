@@ -60,6 +60,7 @@ def test_better_means_ranking_and_time():
     base = {"roc_auc": 0.85, "pinball_mean": 0.30}
     assert retrain.is_better({"roc_auc": 0.86, "pinball_mean": 0.30}, base)
     assert not retrain.is_better(base, base)
+    assert not retrain.is_better({"roc_auc": 0.851, "pinball_mean": 0.30}, base)  # as much as two trainings on the same data differ
     assert not retrain.is_better({"roc_auc": 0.86, "pinball_mean": 0.33}, base)
 
 

@@ -34,8 +34,8 @@ from ..decision import Recommender, candidate_team
 from ..evaluate import risk_tier
 from ..features import build_features
 from ..workforce import Workforce, status_label, on_shift
-from .schemas import (AgentOut, AssignIn, HealthOut, IncidentIn, IncidentsOut, LoadIn, LoadOut, PredictionOut, QueueOut,
-                      RecommendationOut, SavedIncident, StateIn, TicketIn)
+from .schemas import (AgentOut, AssignIn, HealthOut, IncidentIn, IncidentsOut, LoadIn, LoadOut, LocalTime, PredictionOut,
+                      QueueOut, RecommendationOut, SavedIncident, StateIn, TicketIn)
 
 STATIC = Path(__file__).parent / "static"
 STATE: dict = {}
@@ -205,7 +205,7 @@ def _ready() -> None:
 
 
 @app.get("/incidents", response_model=IncidentsOut, include_in_schema=False)
-def saved_incidents(at: datetime) -> dict:
+def saved_incidents(at: LocalTime) -> dict:
     """Open incidents with their risk at ``at``, the riskiest first, and the resolved ones."""
     _ready()
     docs = STATE["incidents"].all()
@@ -287,7 +287,7 @@ def form_lists() -> dict:
 @app.get("/agents", response_model=list[AgentOut])
 def agents(team: str | None = Query(None, description="e.g. Team 1"),
            category: str | None = Query(None, description="adds the skill level in this category"),
-           at: datetime | None = Query(None, description="moment for the shift status; default now")) -> list[dict]:
+           at: LocalTime | None = Query(None, description="moment for the shift status; default now")) -> list[dict]:
     wf: Workforce | None = STATE.get("workforce")
     if wf is None:
         raise HTTPException(503, "workforce database is not loaded")
