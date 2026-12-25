@@ -136,9 +136,58 @@ def fig_breach_by_priority() -> None:
     _save(fig, "fig_breach_by_priority.png")
 
 
+def fig_data_overview() -> None:
+    """The three facts about the data that shape the project, side by side for the report."""
+    inc = pd.read_parquet(config.PROCESSED_DIR / "incidents.parquet")
+    fig, axes = plt.subplots(1, 3, figsize=(11, 2.9), gridspec_kw={"width_ratios": [1, 1, 1.35]})
+
+    ax = axes[0]
+    g = inc.groupby("final_priority")["breach"].mean().sort_index()
+    bars = ax.bar(range(len(g)), g, color=BLUE, width=0.6)
+    _bar_labels(ax, bars, "{:.1%}")
+    ax.set_xticks(range(len(g)), [p.split(" - ")[1] for p in g.index])
+    ax.set_ylim(0, 1.15)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0))
+    ax.set_title("Missed SLA by priority")
+
+    ax = axes[1]
+    month = inc["opened_at"].dt.strftime("%b")
+    g = inc[inc["opened_at"] < "2016-06-01"].groupby(month)["breach"].agg(["mean", "size"]).reindex(["Mar", "Apr", "May"])
+    ax.plot(range(3), g["mean"], color=ORANGE, marker="o", ms=6)
+    for i, (m, n) in enumerate(zip(g["mean"], g["size"])):
+        ax.annotate(f"{m:.0%}", (i, m), xytext=(5, 6), textcoords="offset points", fontsize=8.5, color=INK)
+    ax.set_xticks(range(3), [f"{m}\n{n:,}" for m, n in zip(g.index, g["size"])])
+    ax.set_xlim(-0.4, 2.4)
+    ax.set_ylim(0, 0.8)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0))
+    ax.set_title("Missed SLA by month opened, 2016")
+
+    ax = axes[2]
+    h = inc["resolution_hours"].dropna()
+    edges, names = [0, 1, 4, 24, 72, 168, 720, np.inf], ["<1 h", "1-4 h", "4-24 h", "1-3 d", "3-7 d", "1-4 wk", ">1 mo"]
+    share = pd.cut(h, edges, labels=names, right=False).value_counts(normalize=True).reindex(names)
+    bars = ax.bar(range(len(names)), share, color=BLUE, width=0.75)
+    _bar_labels(ax, bars)
+    ax.set_xticks(range(len(names)), names)
+    ax.set_ylim(0, share.max() * 1.2)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_title("Time to resolution, share of incidents")
+    for ax in axes:
+        ax.grid(axis="x", visible=False)
+    fig.tight_layout()
+    _save(fig, "fig_data_overview.png")
+
+
 # ---------------------------------------------------------------------------
 # M1
 # ---------------------------------------------------------------------------
+def captured(y, score, shares) -> np.ndarray:
+    """Share of all breaches found by checking the riskiest ``shares`` of the tickets."""
+    order = np.lexsort((np.random.default_rng(config.RANDOM_STATE).random(len(y)), -np.asarray(score)))
+    found = np.concatenate([[0], np.cumsum(np.asarray(y)[order])]) / np.sum(y)
+    return found[np.round(np.asarray(shares) * len(y)).astype(int)]
+
+
 def fig_model_comparison() -> None:
     names = ["global rate", "per-category rate", "logistic regression", "LightGBM", "CatBoost"]
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9), sharey=False)
@@ -180,7 +229,7 @@ def fig_roc_pr_curves() -> None:
 
 
 def fig_calibration_and_tiers() -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.0), gridspec_kw={"width_ratios": [1, 1.2]})
+    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.0), gridspec_kw={"width_ratios": [1, 1.2, 1.1]})
     ax = axes[0]
     for stage in config.STAGES:
         m = _metrics(f"stage{stage}_metrics.json")
@@ -217,6 +266,24 @@ def fig_calibration_and_tiers() -> None:
     ax.grid(axis="x", visible=False)
     ax.set_title("Risk tiers on the test period")
     ax.legend(loc="upper left")
+
+    ax = axes[2]
+    p = pd.read_parquet(config.PROCESSED_DIR / "test_predictions_stage1.parquet")
+    high = float(pd.DataFrame(_metrics("stage1_metrics.json")["tiers"]).set_index("tier").loc["high", "share"])
+    x = np.linspace(0, 1, 101)
+    for name, col, ls in (("CatBoost", ORANGE, "-"), ("per-category rate", GRAY, "--")):
+        ax.plot(x, captured(p["breach"], p[f"p_{name}"], x), color=col, ls=ls, label=name)
+    ax.plot([0, 1], [0, 1], color=AXIS, lw=1, ls=":", label="random order")
+    top = captured(p["breach"], p["p_CatBoost"], [high])[0]
+    ax.plot([high, high, 0], [0, top, top], color=INK, lw=0.8)
+    ax.annotate(f"{high:.0%} of tickets,\n{top:.0%} of breaches", (high, top), xytext=(8, -26), textcoords="offset points",
+                fontsize=8, bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none"))
+    ax.set_xlabel("share of tickets checked, the riskiest first")
+    ax.set_ylabel("share of breaches found")
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0))
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0))
+    ax.set_title("Breaches found, stage 1")
+    ax.legend(loc="lower right", fontsize=7.5)
     fig.tight_layout()
     _save(fig, "fig_calibration_tiers.png")
 
@@ -340,8 +407,8 @@ def fig_replay() -> None:
     _save(fig, "fig_replay.png")
 
 
-FIGURES = [fig_monthly_split, fig_resolution_hours, fig_breach_by_priority, fig_model_comparison, fig_roc_pr_curves,
-           fig_calibration_and_tiers, fig_shap_importance, fig_quantiles, fig_skill_levels, fig_replay]
+FIGURES = [fig_monthly_split, fig_resolution_hours, fig_breach_by_priority, fig_data_overview, fig_model_comparison,
+           fig_roc_pr_curves, fig_calibration_and_tiers, fig_shap_importance, fig_quantiles, fig_skill_levels, fig_replay]
 
 
 def make_all_figures() -> None:

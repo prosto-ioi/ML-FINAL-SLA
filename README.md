@@ -152,7 +152,7 @@ the workforce database, so a restart brings back the original state plus the ope
 The web interface also uses `GET /queue`, `GET /results`, `GET /form-lists` and `/incidents` (list, add, assign, change state); they serve only the page
 and are not part of the API docs.
 
-`/recommend` answers in ~50 ms (median, notebook 05). Unknown categories, agents or teams are accepted:
+`/recommend` answers in less than 0.1 s (median, notebook 05). Unknown categories, agents or teams are accepted:
 the models treat them as unseen values and the decision layer escalates when nobody qualifies.
 
 ## Monthly retraining
